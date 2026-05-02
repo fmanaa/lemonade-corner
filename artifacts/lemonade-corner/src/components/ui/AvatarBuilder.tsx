@@ -387,11 +387,9 @@ export function AvatarBuilder({ value, onChange }: AvatarBuilderProps) {
     });
   }, [onChange]);
 
-  // Emit initial value on mount if field is currently empty or a non-builder URL
+  // Always re-emit on mount so stored avatars are regenerated with the latest SVG code
   useEffect(() => {
-    if (!value || !value.startsWith("data:")) {
-      onChange(svgToDataUrl(buildAvatarSvg(cfg)));
-    }
+    onChange(svgToDataUrl(buildAvatarSvg(cfg)));
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
