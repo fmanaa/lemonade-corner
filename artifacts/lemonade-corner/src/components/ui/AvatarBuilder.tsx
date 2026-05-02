@@ -371,7 +371,7 @@ function StylePill({
 }
 
 function RowLabel({ children }: { children: React.ReactNode }) {
-  return <span className="text-xs font-medium text-muted-foreground w-16 shrink-0 pt-1">{children}</span>;
+  return <span className="text-xs font-medium text-muted-foreground w-20 shrink-0 pt-1">{children}</span>;
 }
 
 // ─── Main component ────────────────────────────────────────────────────────
@@ -446,9 +446,9 @@ export function AvatarBuilder({ value, onChange }: AvatarBuilderProps) {
           </div>
         </div>
 
-        {/* Hair colour (hidden for hijab since hijab colour = hair colour, shown as "Hijab") */}
+        {/* Hair colour */}
         <div className="flex items-start gap-2">
-          <RowLabel>{cfg.hairStyle === "hijab" ? "Hijab" : "Colour"}</RowLabel>
+          <RowLabel>Hair Colour</RowLabel>
           <div className="flex flex-wrap gap-2 pt-0.5">
             {HAIR_COLOR_OPTIONS.map(o => (
               <ColorSwatch key={o.key} hex={o.hex} label={o.label} selected={cfg.hairColor === o.key} onClick={() => update({ hairColor: o.key })} />
