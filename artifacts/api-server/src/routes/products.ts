@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { eq, and, ilike, lte, sql, inArray } from "drizzle-orm";
+import { eq, and, ilike, lte, sql } from "drizzle-orm";
 import { db, productsTable, standsTable, kidsTable, activityTable } from "@workspace/db";
 import {
   CreateProductBody,
@@ -70,31 +70,22 @@ router.get("/products", async (req, res): Promise<void> => {
   const { search, category, standId, maxPrice, mine } = queryParams.data;
   const userId = req.session?.userId;
 
-  if (mine && userId) {
-    const userStands = await db
-      .select({ id: standsTable.id })
-      .from(standsTable)
-      .innerJoin(kidsTable, eq(standsTable.kidId, kidsTable.id))
-      .where(eq(kidsTable.parentId, userId));
-    const standIds = userStands.map(s => s.id);
-    if (standIds.length === 0) {
-      res.json(ListProductsResponse.parse([]));
-      return;
-    }
-    const conditions = [inArray(productsTable.standId, standIds)];
-    if (search) conditions.push(ilike(productsTable.name, `%${search}%`));
-    if (category) conditions.push(eq(productsTable.category, category));
-    if (standId) conditions.push(eq(productsTable.standId, standId));
-    if (maxPrice) conditions.push(lte(productsTable.price, String(maxPrice)));
-    const rows = await db.select().from(productsTable).where(and(...conditions)).orderBy(productsTable.createdAt);
-    const products = await Promise.all(rows.map(buildProductResponse));
-    res.json(ListProductsResponse.parse(products));
-    return;
-  }
-
-  let query = db.select().from(productsTable).$dynamic();
+  // Single query joining products → stands → kids (no N+1)
+  let query = db
+    .select({
+      product: productsTable,
+      standName: standsTable.name,
+      kidName: kidsTable.name,
+    })
+    .from(productsTable)
+    .innerJoin(standsTable, eq(productsTable.standId, standsTable.id))
+    .innerJoin(kidsTable, eq(standsTable.kidId, kidsTable.id))
+    .$dynamic();
 
   const conditions = [];
+  if (mine && userId) {
+    conditions.push(eq(kidsTable.parentId, userId));
+  }
   if (search) conditions.push(ilike(productsTable.name, `%${search}%`));
   if (category) conditions.push(eq(productsTable.category, category));
   if (standId) conditions.push(eq(productsTable.standId, standId));
@@ -105,7 +96,20 @@ router.get("/products", async (req, res): Promise<void> => {
   }
 
   const rows = await query.orderBy(productsTable.createdAt);
-  const products = await Promise.all(rows.map(buildProductResponse));
+
+  const products = rows.map(r => ({
+    id: r.product.id,
+    standId: r.product.standId,
+    standName: r.standName,
+    kidName: r.kidName,
+    name: r.product.name,
+    description: r.product.description,
+    price: parseFloat(r.product.price as string),
+    category: r.product.category,
+    imageUrl: r.product.imageUrl ?? null,
+    stock: r.product.stock,
+    createdAt: r.product.createdAt,
+  }));
 
   res.json(ListProductsResponse.parse(products));
 });

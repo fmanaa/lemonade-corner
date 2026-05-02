@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { eq, and, sql, ilike } from "drizzle-orm";
+import { eq, and, sql, ilike, inArray } from "drizzle-orm";
 import { db, standsTable, kidsTable, productsTable, ordersTable, orderItemsTable, activityTable, charitiesTable } from "@workspace/db";
 import {
   CreateStandBody,
@@ -64,10 +64,16 @@ router.get("/stands", async (req, res): Promise<void> => {
   const { search, kidId, mine } = queryParams.data;
   const userId = req.session?.userId;
 
+  // Single query joining stands → kids → charities (no N+1)
   let query = db
-    .select()
+    .select({
+      stand: standsTable,
+      kidName: kidsTable.name,
+      charityName: charitiesTable.name,
+    })
     .from(standsTable)
     .innerJoin(kidsTable, eq(standsTable.kidId, kidsTable.id))
+    .innerJoin(charitiesTable, eq(standsTable.charityId, charitiesTable.id))
     .$dynamic();
 
   const conditions = [];
@@ -80,16 +86,58 @@ router.get("/stands", async (req, res): Promise<void> => {
   if (kidId) {
     conditions.push(eq(standsTable.kidId, kidId));
   }
-
   if (conditions.length > 0) {
     query = query.where(and(...conditions));
   }
 
   const rows = await query.orderBy(standsTable.createdAt);
 
-  const stands = await Promise.all(
-    rows.map(r => buildStandResponse(r.stands)),
-  );
+  if (rows.length === 0) {
+    res.json(ListStandsResponse.parse([]));
+    return;
+  }
+
+  const standIds = rows.map(r => r.stand.id);
+
+  // Two batch queries instead of N×2 individual queries
+  const [productCounts, salesTotals] = await Promise.all([
+    db
+      .select({
+        standId: productsTable.standId,
+        count: sql<string>`count(*)`,
+      })
+      .from(productsTable)
+      .where(inArray(productsTable.standId, standIds))
+      .groupBy(productsTable.standId),
+    db
+      .select({
+        standId: productsTable.standId,
+        total: sql<string>`coalesce(sum(${orderItemsTable.price} * ${orderItemsTable.quantity}), 0)`,
+      })
+      .from(orderItemsTable)
+      .innerJoin(productsTable, eq(orderItemsTable.productId, productsTable.id))
+      .where(inArray(productsTable.standId, standIds))
+      .groupBy(productsTable.standId),
+  ]);
+
+  const productCountMap = new Map(productCounts.map(r => [r.standId, parseInt(r.count)]));
+  const salesMap = new Map(salesTotals.map(r => [r.standId, parseFloat(r.total)]));
+
+  const stands = rows.map(r => ({
+    id: r.stand.id,
+    kidId: r.stand.kidId,
+    kidName: r.kidName,
+    charityId: r.stand.charityId,
+    charityName: r.charityName,
+    name: r.stand.name,
+    description: r.stand.description,
+    bannerUrl: r.stand.bannerUrl ?? null,
+    logoUrl: r.stand.logoUrl ?? null,
+    charityPercent: parseFloat(r.stand.charityPercent as string),
+    productCount: productCountMap.get(r.stand.id) ?? 0,
+    totalSales: salesMap.get(r.stand.id) ?? 0,
+    createdAt: r.stand.createdAt,
+  }));
 
   res.json(ListStandsResponse.parse(stands));
 });

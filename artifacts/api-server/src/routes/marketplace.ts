@@ -1,6 +1,7 @@
 import { Router, type IRouter } from "express";
-import { eq, desc, sql } from "drizzle-orm";
-import { db, standsTable, kidsTable, productsTable, ordersTable, activityTable, charitiesTable } from "@workspace/db";
+import { desc, sql, inArray } from "drizzle-orm";
+import { eq } from "drizzle-orm";
+import { db, standsTable, kidsTable, productsTable, ordersTable, orderItemsTable, activityTable, charitiesTable } from "@workspace/db";
 import {
   GetFeaturedResponse,
   GetMarketplaceStatsResponse,
@@ -9,63 +10,74 @@ import {
 
 const router: IRouter = Router();
 
-async function buildStandResponse(stand: typeof standsTable.$inferSelect) {
-  const [kid] = await db.select().from(kidsTable).where(eq(kidsTable.id, stand.kidId));
-  const [charity] = await db.select().from(charitiesTable).where(eq(charitiesTable.id, stand.charityId));
-  const products = await db.select().from(productsTable).where(eq(productsTable.standId, stand.id));
-
-  return {
-    id: stand.id,
-    kidId: stand.kidId,
-    kidName: kid?.name ?? "Unknown",
-    charityId: stand.charityId,
-    charityName: charity?.name ?? "Unknown Charity",
-    name: stand.name,
-    description: stand.description,
-    bannerUrl: stand.bannerUrl ?? null,
-    logoUrl: stand.logoUrl ?? null,
-    charityPercent: parseFloat(stand.charityPercent as string),
-    productCount: products.length,
-    totalSales: 0,
-    createdAt: stand.createdAt,
-  };
-}
-
-async function buildProductResponse(product: typeof productsTable.$inferSelect) {
-  const [stand] = await db.select().from(standsTable).where(eq(standsTable.id, product.standId));
-  const [kid] = stand ? await db.select().from(kidsTable).where(eq(kidsTable.id, stand.kidId)) : [null];
-
-  return {
-    id: product.id,
-    standId: product.standId,
-    standName: stand?.name ?? "Unknown Stand",
-    kidName: kid?.name ?? "Unknown Kid",
-    name: product.name,
-    description: product.description,
-    price: parseFloat(product.price as string),
-    category: product.category,
-    imageUrl: product.imageUrl ?? null,
-    stock: product.stock,
-    createdAt: product.createdAt,
-  };
-}
-
 router.get("/marketplace/featured", async (_req, res): Promise<void> => {
-  const stands = await db
-    .select()
-    .from(standsTable)
-    .orderBy(desc(standsTable.createdAt))
-    .limit(6);
+  // Fetch stands and products with JOINs — no per-item round-trips
+  const [standRows, productRows] = await Promise.all([
+    db
+      .select({
+        stand: standsTable,
+        kidName: kidsTable.name,
+        charityName: charitiesTable.name,
+      })
+      .from(standsTable)
+      .innerJoin(kidsTable, eq(standsTable.kidId, kidsTable.id))
+      .innerJoin(charitiesTable, eq(standsTable.charityId, charitiesTable.id))
+      .orderBy(desc(standsTable.createdAt))
+      .limit(6),
+    db
+      .select({
+        product: productsTable,
+        standName: standsTable.name,
+        kidName: kidsTable.name,
+      })
+      .from(productsTable)
+      .innerJoin(standsTable, eq(productsTable.standId, standsTable.id))
+      .innerJoin(kidsTable, eq(standsTable.kidId, kidsTable.id))
+      .where(sql`${productsTable.stock} > 0`)
+      .orderBy(desc(productsTable.createdAt))
+      .limit(8),
+  ]);
 
-  const products = await db
-    .select()
-    .from(productsTable)
-    .where(sql`${productsTable.stock} > 0`)
-    .orderBy(desc(productsTable.createdAt))
-    .limit(8);
+  // Batch product counts for the featured stands
+  const standIds = standRows.map(r => r.stand.id);
+  const productCounts = standIds.length > 0
+    ? await db
+        .select({ standId: productsTable.standId, count: sql<string>`count(*)` })
+        .from(productsTable)
+        .where(inArray(productsTable.standId, standIds))
+        .groupBy(productsTable.standId)
+    : [];
+  const productCountMap = new Map(productCounts.map(r => [r.standId, parseInt(r.count)]));
 
-  const featuredStands = await Promise.all(stands.map(buildStandResponse));
-  const featuredProducts = await Promise.all(products.map(buildProductResponse));
+  const featuredStands = standRows.map(r => ({
+    id: r.stand.id,
+    kidId: r.stand.kidId,
+    kidName: r.kidName,
+    charityId: r.stand.charityId,
+    charityName: r.charityName,
+    name: r.stand.name,
+    description: r.stand.description,
+    bannerUrl: r.stand.bannerUrl ?? null,
+    logoUrl: r.stand.logoUrl ?? null,
+    charityPercent: parseFloat(r.stand.charityPercent as string),
+    productCount: productCountMap.get(r.stand.id) ?? 0,
+    totalSales: 0,
+    createdAt: r.stand.createdAt,
+  }));
+
+  const featuredProducts = productRows.map(r => ({
+    id: r.product.id,
+    standId: r.product.standId,
+    standName: r.standName,
+    kidName: r.kidName,
+    name: r.product.name,
+    description: r.product.description,
+    price: parseFloat(r.product.price as string),
+    category: r.product.category,
+    imageUrl: r.product.imageUrl ?? null,
+    stock: r.product.stock,
+    createdAt: r.product.createdAt,
+  }));
 
   res.json(GetFeaturedResponse.parse({ featuredStands, featuredProducts }));
 });
