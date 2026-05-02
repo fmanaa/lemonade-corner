@@ -110,12 +110,12 @@ export default function ManageKids() {
               <Plus className="mr-2 h-4 w-4" /> Add Kid
             </Button>
           </DialogTrigger>
-          <DialogContent>
+          <DialogContent className="max-h-[90vh] flex flex-col">
             <DialogHeader>
               <DialogTitle className="font-serif text-2xl">Add a Kid Profile</DialogTitle>
             </DialogHeader>
             <Form {...createForm}>
-              <form onSubmit={createForm.handleSubmit(onSubmitCreate)} className="space-y-4 pt-4">
+              <form onSubmit={createForm.handleSubmit(onSubmitCreate)} className="space-y-4 pt-4 overflow-y-auto flex-1 pr-1">
                 <FormField control={createForm.control} name="name" render={({ field }) => (
                   <FormItem>
                     <FormLabel>First Name</FormLabel>
@@ -152,12 +152,12 @@ export default function ManageKids() {
 
       {/* Edit Dialog */}
       <Dialog open={!!editingKid} onOpenChange={(open) => !open && setEditingKid(null)}>
-        <DialogContent>
+        <DialogContent className="max-h-[90vh] flex flex-col">
           <DialogHeader>
             <DialogTitle className="font-serif text-2xl">Edit Kid Profile</DialogTitle>
           </DialogHeader>
           <Form {...editForm}>
-            <form onSubmit={editForm.handleSubmit(onSubmitEdit)} className="space-y-4 pt-4">
+            <form onSubmit={editForm.handleSubmit(onSubmitEdit)} className="space-y-4 pt-4 overflow-y-auto flex-1 pr-1">
               <FormField control={editForm.control} name="name" render={({ field }) => (
                 <FormItem>
                   <FormLabel>First Name</FormLabel>
