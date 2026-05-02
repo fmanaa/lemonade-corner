@@ -21,6 +21,7 @@ export default function Home() {
       <section className="relative overflow-hidden pt-20 pb-32">
         <div className="absolute inset-0 z-0 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-primary/20 via-background to-background"></div>
         <div className="container max-w-screen-xl relative z-10 px-4 md:px-8 mx-auto flex flex-col items-center text-center">
+          <img src="/logo.png" alt="Lemonade Corner" className="h-48 w-auto mb-4 drop-shadow-lg" />
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary-foreground text-sm font-medium mb-6">
             <SunMedium className="h-4 w-4 text-primary" />
             Summer deals are here!
