@@ -1,0 +1,193 @@
+import { useState } from "react";
+import { Link, useLocation, useParams } from "wouter";
+import { useGetProduct, useGetStand, useAddToCart, getGetProductQueryKey, getGetStandQueryKey } from "@workspace/api-client-react";
+import { Navbar } from "@/components/layout/Navbar";
+import { Footer } from "@/components/layout/Footer";
+import { Button } from "@/components/ui/button";
+import { HeartHandshake, Loader2, ArrowLeft, ShoppingCart, Minus, Plus, Check } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { useQueryClient } from "@tanstack/react-query";
+
+export default function ProductDetail() {
+  const params = useParams();
+  const productId = params.id ? parseInt(params.id) : 0;
+  const [, setLocation] = useLocation();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  
+  const [quantity, setQuantity] = useState(1);
+
+  const { data: product, isLoading: isLoadingProduct } = useGetProduct(productId, {
+    query: {
+      enabled: !!productId,
+      queryKey: getGetProductQueryKey(productId)
+    }
+  });
+
+  const standId = product?.standId;
+  const { data: stand } = useGetStand(standId || 0, {
+    query: {
+      enabled: !!standId,
+      queryKey: getGetStandQueryKey(standId || 0)
+    }
+  });
+
+  const addToCartMutation = useAddToCart();
+
+  const handleAddToCart = () => {
+    if (!product) return;
+    
+    addToCartMutation.mutate({
+      data: {
+        productId: product.id,
+        quantity
+      }
+    }, {
+      onSuccess: () => {
+        toast({
+          title: "Added to cart!",
+          description: `${quantity}x ${product.name} added to your cart.`,
+        });
+        queryClient.invalidateQueries({ queryKey: ["/api/cart"] });
+      }
+    });
+  };
+
+  if (isLoadingProduct) {
+    return (
+      <div className="min-h-screen flex flex-col bg-background">
+        <Navbar />
+        <div className="flex-1 flex items-center justify-center">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        </div>
+      </div>
+    );
+  }
+
+  if (!product) {
+    return (
+      <div className="min-h-screen flex flex-col bg-background">
+        <Navbar />
+        <div className="flex-1 flex flex-col items-center justify-center p-8 text-center">
+          <h2 className="text-2xl font-serif font-bold mb-4">Product not found</h2>
+          <Link href="/browse">
+            <Button>Back to Marketplace</Button>
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  const isOutOfStock = product.stock <= 0;
+
+  return (
+    <div className="min-h-screen flex flex-col bg-background">
+      <Navbar />
+      
+      <main className="flex-1 container max-w-screen-xl mx-auto px-4 py-8 md:py-12 md:px-8">
+        <div className="mb-6">
+          <Link href={`/stands/${product.standId}`}>
+            <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground">
+              <ArrowLeft className="h-4 w-4 mr-2" /> Back to {product.standName}
+            </Button>
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-12 lg:gap-16">
+          {/* Product Image */}
+          <div className="aspect-square bg-muted rounded-2xl overflow-hidden relative shadow-sm border border-border/50">
+            {product.imageUrl ? (
+              <img src={product.imageUrl} alt={product.name} className="w-full h-full object-cover" />
+            ) : (
+              <div className="w-full h-full bg-secondary/10 flex items-center justify-center">
+                <span className="text-secondary/40 font-serif text-8xl">{product.name.charAt(0)}</span>
+              </div>
+            )}
+            
+            {isOutOfStock && (
+              <div className="absolute inset-0 bg-background/60 backdrop-blur-sm flex items-center justify-center">
+                <span className="bg-foreground text-background px-6 py-2 font-bold text-xl rounded-full tracking-wider uppercase">Sold Out</span>
+              </div>
+            )}
+          </div>
+
+          {/* Product Details */}
+          <div className="flex flex-col">
+            <div className="mb-6">
+              <div className="flex justify-between items-start mb-2">
+                <h1 className="text-4xl font-serif font-bold">{product.name}</h1>
+                <span className="text-3xl font-bold text-primary">${product.price.toFixed(2)}</span>
+              </div>
+              <p className="text-lg text-muted-foreground mb-4">
+                Made by <Link href={`/stands/${product.standId}`} className="font-medium text-foreground hover:text-primary transition-colors hover:underline">{product.kidName}</Link> at {product.standName}
+              </p>
+              
+              <div className="inline-flex items-center text-sm font-medium text-accent-foreground bg-accent/20 px-3 py-1.5 rounded-full mb-6">
+                <HeartHandshake className="h-4 w-4 mr-2" />
+                {stand ? (
+                  <span>{stand.charityPercent}% of this sale goes to {stand.charityName}</span>
+                ) : (
+                  <span>A portion of this sale goes to charity</span>
+                )}
+              </div>
+            </div>
+
+            <div className="prose prose-base text-foreground/80 mb-10 max-w-none">
+              <p className="whitespace-pre-line">{product.description}</p>
+            </div>
+
+            <div className="mt-auto space-y-6 bg-muted/30 p-6 rounded-xl border border-border/50">
+              <div className="flex items-center justify-between">
+                <span className="font-medium">Quantity</span>
+                <div className="flex items-center gap-4">
+                  <Button 
+                    variant="outline" 
+                    size="icon" 
+                    className="h-10 w-10 rounded-full"
+                    onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                    disabled={quantity <= 1 || isOutOfStock}
+                  >
+                    <Minus className="h-4 w-4" />
+                  </Button>
+                  <span className="font-bold text-lg w-4 text-center">{quantity}</span>
+                  <Button 
+                    variant="outline" 
+                    size="icon" 
+                    className="h-10 w-10 rounded-full"
+                    onClick={() => setQuantity(Math.min(product.stock, quantity + 1))}
+                    disabled={quantity >= product.stock || isOutOfStock}
+                  >
+                    <Plus className="h-4 w-4" />
+                  </Button>
+                </div>
+              </div>
+
+              <div className="pt-4 border-t border-border flex flex-col gap-3">
+                <Button 
+                  size="lg" 
+                  className="w-full h-14 text-lg rounded-full shadow-md hover-elevate"
+                  onClick={handleAddToCart}
+                  disabled={isOutOfStock || addToCartMutation.isPending}
+                >
+                  {addToCartMutation.isPending ? (
+                    <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                  ) : addToCartMutation.isSuccess ? (
+                    <Check className="mr-2 h-5 w-5" />
+                  ) : (
+                    <ShoppingCart className="mr-2 h-5 w-5" />
+                  )}
+                  {addToCartMutation.isSuccess ? "Added to Cart" : isOutOfStock ? "Out of Stock" : "Add to Cart"}
+                </Button>
+                <p className="text-center text-sm text-muted-foreground">
+                  {product.stock} available in stock
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+      
+      <Footer />
+    </div>
+  );
+}

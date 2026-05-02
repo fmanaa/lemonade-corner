@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Lemonade Corner"
+version = "1.0.0"
+id = "artifacts/lemonade-corner"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 24499
+
+[services.development]
+run = "pnpm --filter @workspace/lemonade-corner run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/lemonade-corner", "run", "build" ]
+publicDir = "artifacts/lemonade-corner/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "24499"
+BASE_PATH = "/"

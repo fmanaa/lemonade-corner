@@ -1,0 +1,250 @@
+import { useState } from "react";
+import { Link, useLocation } from "wouter";
+import { useGetCart, useRemoveFromCart, useCreateOrder, getGetCartQueryKey } from "@workspace/api-client-react";
+import { useGetMe } from "@workspace/api-client-react";
+import { Navbar } from "@/components/layout/Navbar";
+import { Footer } from "@/components/layout/Footer";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Separator } from "@/components/ui/separator";
+import { Trash2, HeartHandshake, ArrowRight, Store, ShoppingCart, Loader2 } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { useQueryClient } from "@tanstack/react-query";
+
+export default function Cart() {
+  const [, setLocation] = useLocation();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const { data: user } = useGetMe();
+  
+  const [shippingName, setShippingName] = useState(user?.name || "");
+  const [shippingAddress, setShippingAddress] = useState("");
+
+  const { data: cart, isLoading: isLoadingCart } = useGetCart({
+    query: {
+      queryKey: getGetCartQueryKey()
+    }
+  });
+
+  const removeFromCartMutation = useRemoveFromCart();
+  const createOrderMutation = useCreateOrder();
+
+  const handleRemove = (itemId: number) => {
+    removeFromCartMutation.mutate(
+      { data: { cartItemId: itemId } as any },
+      {
+        onSuccess: () => {
+          queryClient.invalidateQueries({ queryKey: getGetCartQueryKey() });
+        }
+      }
+    );
+  };
+
+  const handleCheckout = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user) {
+      setLocation("/login");
+      return;
+    }
+    
+    if (!cart || cart.items.length === 0) return;
+
+    createOrderMutation.mutate({
+      data: {
+        shippingName,
+        shippingAddress
+      }
+    }, {
+      onSuccess: (order) => {
+        queryClient.invalidateQueries({ queryKey: getGetCartQueryKey() });
+        toast({
+          title: "Order placed successfully!",
+          description: "Thank you for supporting these young makers.",
+        });
+        setLocation("/orders");
+      },
+      onError: (err: any) => {
+        toast({
+          title: "Failed to place order",
+          description: err.message || "Please try again.",
+          variant: "destructive"
+        });
+      }
+    });
+  };
+
+  // Group cart items by stand
+  const itemsByStand = cart?.items.reduce((acc, item) => {
+    if (!acc[item.standName]) {
+      acc[item.standName] = [];
+    }
+    acc[item.standName].push(item);
+    return acc;
+  }, {} as Record<string, typeof cart.items>) || {};
+
+  if (isLoadingCart) {
+    return (
+      <div className="min-h-screen flex flex-col bg-background">
+        <Navbar />
+        <div className="flex-1 flex items-center justify-center">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen flex flex-col bg-background">
+      <Navbar />
+      
+      <main className="flex-1 container max-w-screen-xl mx-auto px-4 py-8 md:py-12 md:px-8">
+        <h1 className="text-4xl font-serif font-bold mb-8">Your Cart</h1>
+
+        {!cart || cart.items.length === 0 ? (
+          <div className="text-center py-24 bg-muted/20 rounded-2xl border border-dashed">
+            <ShoppingCart className="mx-auto h-12 w-12 text-muted-foreground/50 mb-4" />
+            <p className="text-xl text-muted-foreground font-serif mb-6">Your cart is empty</p>
+            <Link href="/browse">
+              <Button size="lg" className="rounded-full">Browse Marketplace</Button>
+            </Link>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
+            {/* Cart Items */}
+            <div className="lg:col-span-2 space-y-8">
+              {Object.entries(itemsByStand).map(([standName, items]) => (
+                <div key={standName} className="bg-card border rounded-2xl overflow-hidden shadow-sm">
+                  <div className="bg-muted/50 px-6 py-4 border-b flex items-center gap-3">
+                    <Store className="h-5 w-5 text-primary" />
+                    <h2 className="font-serif font-bold text-lg">{standName}</h2>
+                  </div>
+                  <div className="divide-y">
+                    {items.map((item) => (
+                      <div key={item.id} className="p-6 flex flex-col sm:flex-row gap-6 items-start sm:items-center">
+                        <div className="h-24 w-24 bg-muted rounded-xl shrink-0 overflow-hidden border">
+                          {item.productImageUrl ? (
+                            <img src={item.productImageUrl} alt={item.productName} className="w-full h-full object-cover" />
+                          ) : (
+                            <div className="w-full h-full bg-secondary/10 flex items-center justify-center">
+                              <span className="text-secondary/40 font-serif text-2xl">{item.productName.charAt(0)}</span>
+                            </div>
+                          )}
+                        </div>
+                        <div className="flex-1">
+                          <Link href={`/products/${item.productId}`} className="font-bold text-lg hover:text-primary transition-colors">
+                            {item.productName}
+                          </Link>
+                          <p className="text-muted-foreground text-sm">Qty: {item.quantity}</p>
+                          <p className="text-muted-foreground text-sm">by {item.kidName}</p>
+                        </div>
+                        <div className="flex sm:flex-col items-center sm:items-end justify-between w-full sm:w-auto gap-4">
+                          <span className="font-bold text-lg">${(item.price * item.quantity).toFixed(2)}</span>
+                          <Button 
+                            variant="ghost" 
+                            size="icon" 
+                            className="text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+                            onClick={() => handleRemove(item.id)}
+                            disabled={removeFromCartMutation.isPending}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Checkout Summary */}
+            <div className="lg:col-span-1">
+              <Card className="sticky top-24 border-primary/20 shadow-md">
+                <CardContent className="p-6">
+                  <h3 className="text-xl font-serif font-bold mb-6">Order Summary</h3>
+                  
+                  <div className="space-y-4 mb-6">
+                    <div className="flex justify-between text-muted-foreground">
+                      <span>Subtotal ({cart.itemCount} items)</span>
+                      <span>${cart.total.toFixed(2)}</span>
+                    </div>
+                    <div className="flex justify-between text-muted-foreground">
+                      <span>Shipping</span>
+                      <span className="text-accent-foreground font-medium">Free</span>
+                    </div>
+                    <Separator />
+                    <div className="flex justify-between font-bold text-xl">
+                      <span>Total</span>
+                      <span>${cart.total.toFixed(2)}</span>
+                    </div>
+                  </div>
+
+                  <div className="bg-accent/10 border border-accent/20 rounded-xl p-4 mb-8 flex items-start gap-3">
+                    <HeartHandshake className="h-5 w-5 text-accent-foreground shrink-0 mt-0.5" />
+                    <div>
+                      <p className="font-medium text-accent-foreground text-sm mb-1">Charity Impact</p>
+                      <p className="text-sm text-muted-foreground">
+                        This order includes <span className="font-bold text-foreground">${cart.charityTotal.toFixed(2)}</span> in donations to various kid-chosen charities!
+                      </p>
+                    </div>
+                  </div>
+
+                  <form onSubmit={handleCheckout} className="space-y-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="name">Shipping Name</Label>
+                      <Input 
+                        id="name" 
+                        required 
+                        value={shippingName} 
+                        onChange={(e) => setShippingName(e.target.value)} 
+                        placeholder="Jane Doe"
+                      />
+                    </div>
+                    <div className="space-y-2 mb-6">
+                      <Label htmlFor="address">Shipping Address</Label>
+                      <Input 
+                        id="address" 
+                        required 
+                        value={shippingAddress} 
+                        onChange={(e) => setShippingAddress(e.target.value)} 
+                        placeholder="123 Main St, City, ST 12345"
+                      />
+                    </div>
+
+                    {user ? (
+                      <Button 
+                        type="submit" 
+                        className="w-full h-14 text-lg rounded-full shadow-md hover-elevate"
+                        disabled={createOrderMutation.isPending}
+                      >
+                        {createOrderMutation.isPending ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : null}
+                        Complete Order <ArrowRight className="ml-2 h-5 w-5" />
+                      </Button>
+                    ) : (
+                      <div className="space-y-3">
+                        <Button 
+                          type="button" 
+                          variant="outline"
+                          className="w-full h-12 rounded-full"
+                          onClick={() => setLocation("/login")}
+                        >
+                          Log in to Checkout
+                        </Button>
+                        <p className="text-center text-xs text-muted-foreground">
+                          You must be logged in to place an order
+                        </p>
+                      </div>
+                    )}
+                  </form>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+        )}
+      </main>
+      
+      <Footer />
+    </div>
+  );
+}
