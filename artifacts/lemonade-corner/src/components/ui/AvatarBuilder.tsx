@@ -131,10 +131,10 @@ function buildClothingSvg(type: ClothingType): string {
         <path d="M52,173 Q38,168 28,180 L28,220 L52,220 Z" fill="${c}"/>
         <path d="M148,173 Q162,168 172,180 L172,220 L148,220 Z" fill="${c}"/>
         <path d="M80,194 Q100,190 120,194 L118,212 Q100,216 82,212 Z" fill="${cd}"/>
-        <circle cx="93" cy="157" r="2.5" fill="rgba(255,255,255,0.45)"/>
-        <circle cx="107" cy="157" r="2.5" fill="rgba(255,255,255,0.45)"/>
-        <line x1="93" y1="157" x2="87" y2="170" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
-        <line x1="107" y1="157" x2="113" y2="170" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>`;
+        <line x1="93" y1="158" x2="90" y2="200" stroke="rgba(255,255,255,0.75)" stroke-width="2" stroke-linecap="round"/>
+        <line x1="107" y1="158" x2="110" y2="200" stroke="rgba(255,255,255,0.75)" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="90" cy="202" r="3" fill="rgba(255,255,255,0.85)"/>
+        <circle cx="110" cy="202" r="3" fill="rgba(255,255,255,0.85)"/>`;
     case "suit": {
       const shirt = "#F8F8F8";
       const tie   = "#C0392B";
