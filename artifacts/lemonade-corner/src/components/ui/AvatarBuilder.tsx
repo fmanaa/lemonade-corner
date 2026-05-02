@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 
 export type SkinTone = "black" | "brown" | "tan" | "hazel" | "yellow" | "beige" | "white";
 export type EyeColor = "brown" | "hazel" | "blue" | "green" | "black";
-export type HairStyle = "curly" | "pigtails" | "short" | "frizzy" | "wavy" | "straight";
+export type HairStyle = "curly" | "pigtails" | "short" | "frizzy" | "wavy" | "bun";
 export type HairColor = "black" | "brown" | "blonde" | "orange" | "red";
 export type ClothingType = "suit" | "hoodie" | "t-shirt" | "dress";
 
@@ -54,7 +54,7 @@ const HAIR_STYLE_OPTIONS: { key: HairStyle; label: string }[] = [
   { key: "curly",    label: "Curly"    },
   { key: "wavy",     label: "Wavy"     },
   { key: "pigtails", label: "Pigtails" },
-  { key: "straight", label: "Straight" },
+  { key: "bun",      label: "Bun"      },
   { key: "frizzy",   label: "Frizzy"   },
 ];
 
@@ -165,8 +165,8 @@ function buildHairBackSvg(style: HairStyle, hairHex: string): string {
   // One solid rectangle behind the head. The head circle covers the face area;
   // the hair shows on the sides and spans the full width behind the neck.
   switch (style) {
-    case "straight":
-      return `<rect x="50" y="83" width="100" height="129" rx="4" fill="${hairHex}"/>`;
+    case "bun":
+      return ""; // hair pulled up into bun — nothing hangs behind the head
     case "wavy":
       // Wavy edges on both sides using quadratic bezier curves
       return `<path d="M50,83 L150,83 Q155,104 150,126 Q145,148 150,169 Q155,190 150,212 L50,212 Q45,190 50,169 Q55,148 50,126 Q45,104 50,83 Z" fill="${hairHex}"/>`;
@@ -214,9 +214,14 @@ function buildHairFrontSvg(style: HairStyle, hairHex: string): string {
       return strands + cap("Q138,92 118,78 Q100,66 82,78 Q62,92 48,100");
     }
 
-    // ── Straight: hair body is in buildHairBackSvg; only the cap needed here ──
-    case "straight":
-      return cap("Q138,92 118,78 Q100,66 82,78 Q62,92 48,100");
+    // ── Bun: cap + a round bun knot sitting on top of the head ──
+    case "bun": {
+      const bunCap = cap("Q138,92 118,78 Q100,66 82,78 Q62,92 48,100");
+      const bun = `
+        <circle cx="100" cy="36" r="15" fill="${hairHex}"/>
+        <circle cx="100" cy="34" r="9"  fill="${hd}"/>`;
+      return bunCap + bun;
+    }
 
     // ── Wavy: hair body is in buildHairBackSvg; only the cap needed here ──
     case "wavy":
