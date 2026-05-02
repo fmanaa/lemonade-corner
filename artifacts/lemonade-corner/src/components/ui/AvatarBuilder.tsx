@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 
 export type SkinTone = "black" | "brown" | "tan" | "hazel" | "yellow" | "beige" | "white";
 export type EyeColor = "brown" | "hazel" | "blue" | "green" | "black";
-export type HairStyle = "curly" | "pigtails" | "short" | "frizzy" | "wavy" | "bun";
+export type HairStyle = "curly" | "pigtails" | "short" | "wavy" | "bun";
 export type HairColor = "black" | "brown" | "blonde" | "orange" | "red";
 export type ClothingType = "suit" | "hoodie" | "t-shirt" | "dress";
 
@@ -55,7 +55,6 @@ const HAIR_STYLE_OPTIONS: { key: HairStyle; label: string }[] = [
   { key: "wavy",     label: "Wavy"     },
   { key: "pigtails", label: "Pigtails" },
   { key: "bun",      label: "Bun"      },
-  { key: "frizzy",   label: "Frizzy"   },
 ];
 
 const HAIR_COLOR_OPTIONS: { key: HairColor; hex: string; label: string }[] = [
@@ -243,23 +242,6 @@ function buildHairFrontSvg(style: HairStyle, hairHex: string): string {
         <circle cx="113" cy="50" r="11" fill="${hd}"/>`;
       return baseCap + ringlets;
     }
-
-    // ── Frizzy: large circles centered OUTSIDE the head boundary (afro silhouette) ──
-    case "frizzy":
-      return `
-        <circle cx="38"  cy="100" r="15" fill="${hairHex}"/>
-        <circle cx="42"  cy="78"  r="16" fill="${hairHex}"/>
-        <circle cx="52"  cy="57"  r="17" fill="${hairHex}"/>
-        <circle cx="68"  cy="42"  r="18" fill="${hairHex}"/>
-        <circle cx="100" cy="34"  r="20" fill="${hairHex}"/>
-        <circle cx="132" cy="42"  r="18" fill="${hairHex}"/>
-        <circle cx="148" cy="57"  r="17" fill="${hairHex}"/>
-        <circle cx="158" cy="78"  r="16" fill="${hairHex}"/>
-        <circle cx="162" cy="100" r="15" fill="${hairHex}"/>
-        <circle cx="80"  cy="36"  r="16" fill="${hd}"/>
-        <circle cx="120" cy="36"  r="16" fill="${hd}"/>
-        <circle cx="57"  cy="66"  r="14" fill="${hd}"/>
-        <circle cx="143" cy="66"  r="14" fill="${hd}"/>`;
 
     default:
       return "";
