@@ -45,7 +45,7 @@ export default function Login() {
       <div className="w-full max-w-md">
         <div className="flex justify-center mb-8">
           <Link href="/" className="flex items-center gap-2">
-            <img src="/logo.png" alt="Lemonade Corner" className="h-40 w-auto" />
+            <img src="/logo.png" alt="Lemonade Corner" className="h-52 w-auto" />
           </Link>
         </div>
         
