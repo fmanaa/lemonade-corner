@@ -162,6 +162,14 @@ function buildHairBackSvg(style: HairStyle, hairHex: string): string {
   // One solid rectangle behind the head. The head circle covers the face area;
   // the hair shows on the sides and spans the full width behind the neck.
   switch (style) {
+    case "pigtails": {
+      const hd = darken(hairHex, 15);
+      return `
+        <path d="M46,102 Q34,108 32,122 Q30,148 36,166 Q39,178 44,179 Q49,178 52,166 Q58,148 56,122 Q54,108 46,102 Z" fill="${hairHex}"/>
+        <rect x="35" y="114" width="19" height="8" rx="4" fill="${hd}"/>
+        <path d="M154,102 Q166,108 168,122 Q170,148 164,166 Q161,178 156,179 Q151,178 148,166 Q142,148 144,122 Q146,108 154,102 Z" fill="${hairHex}"/>
+        <rect x="146" y="114" width="19" height="8" rx="4" fill="${hd}"/>`;
+    }
     case "bun": {
       // Bun sits behind the head — the head circle covers its base and the
       // bun knot peeks out from the top/back.
@@ -210,15 +218,9 @@ function buildHairFrontSvg(style: HairStyle, hairHex: string): string {
     case "short":
       return cap("Q138,92 118,78 Q100,66 82,78 Q62,92 48,100");
 
-    // ── Pigtails: cap on top + two hanging strands with hair-tie bands ──
-    case "pigtails": {
-      const strands = `
-        <path d="M46,102 Q34,108 32,122 Q30,148 36,166 Q39,178 44,179 Q49,178 52,166 Q58,148 56,122 Q54,108 46,102 Z" fill="${hairHex}"/>
-        <rect x="35" y="114" width="19" height="8" rx="4" fill="${hd}"/>
-        <path d="M154,102 Q166,108 168,122 Q170,148 164,166 Q161,178 156,179 Q151,178 148,166 Q142,148 144,122 Q146,108 154,102 Z" fill="${hairHex}"/>
-        <rect x="146" y="114" width="19" height="8" rx="4" fill="${hd}"/>`;
-      return strands + cap("Q138,92 118,78 Q100,66 82,78 Q62,92 48,100");
-    }
+    // ── Pigtails: cap on top (strands are in buildHairBackSvg, behind the ears) ──
+    case "pigtails":
+      return cap("Q138,92 118,78 Q100,66 82,78 Q62,92 48,100");
 
     // ── Bun: cap only — bun knot is drawn behind the head in buildHairBackSvg ──
     case "bun":
