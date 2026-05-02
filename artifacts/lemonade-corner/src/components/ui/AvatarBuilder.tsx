@@ -169,7 +169,7 @@ function buildHairBackSvg(style: HairStyle, hairHex: string): string {
       return `<rect x="50" y="83" width="100" height="129" rx="4" fill="${hairHex}"/>`;
     case "wavy":
       // Wavy edges on both sides using quadratic bezier curves
-      return `<path d="M48,83 L152,83 Q158,104 152,126 Q146,148 152,169 Q158,190 152,212 L48,212 Q42,190 48,169 Q54,148 48,126 Q42,104 48,83 Z" fill="${hairHex}"/>`;
+      return `<path d="M50,83 L150,83 Q155,104 150,126 Q145,148 150,169 Q155,190 150,212 L50,212 Q45,190 50,169 Q55,148 50,126 Q45,104 50,83 Z" fill="${hairHex}"/>`;
     default:
       return "";
   }
