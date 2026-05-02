@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 
 export type SkinTone = "black" | "brown" | "tan" | "hazel" | "yellow" | "beige" | "white";
 export type EyeColor = "brown" | "hazel" | "blue" | "green" | "black";
-export type HairStyle = "curly" | "long" | "short" | "frizzy" | "wavy" | "straight";
+export type HairStyle = "curly" | "pigtails" | "short" | "frizzy" | "wavy" | "straight";
 export type HairColor = "black" | "brown" | "blonde" | "orange" | "red";
 export type ClothingType = "suit" | "hoodie" | "t-shirt" | "dress";
 
@@ -53,7 +53,7 @@ const HAIR_STYLE_OPTIONS: { key: HairStyle; label: string }[] = [
   { key: "short",    label: "Short"    },
   { key: "curly",    label: "Curly"    },
   { key: "wavy",     label: "Wavy"     },
-  { key: "long",     label: "Long"     },
+  { key: "pigtails", label: "Pigtails" },
   { key: "straight", label: "Straight" },
   { key: "frizzy",   label: "Frizzy"   },
 ];
@@ -195,12 +195,14 @@ function buildHairFrontSvg(style: HairStyle, hairHex: string): string {
     case "short":
       return cap("Q138,92 118,78 Q100,66 82,78 Q62,92 48,100");
 
-    // ── Long: same front cap + flowing side panels ──
-    case "long": {
-      const panels = `
-        <path d="M46,100 Q36,126 36,156 Q38,175 52,179 L58,112 Q52,108 46,100 Z" fill="${hairHex}"/>
-        <path d="M154,100 Q164,126 164,156 Q162,175 148,179 L142,112 Q148,108 154,100 Z" fill="${hairHex}"/>`;
-      return panels + cap("Q138,92 118,78 Q100,66 82,78 Q62,92 48,100");
+    // ── Pigtails: cap on top + two hanging strands with hair-tie bands ──
+    case "pigtails": {
+      const strands = `
+        <path d="M46,102 Q34,108 32,122 Q30,148 36,166 Q39,178 44,179 Q49,178 52,166 Q58,148 56,122 Q54,108 46,102 Z" fill="${hairHex}"/>
+        <rect x="35" y="114" width="19" height="8" rx="4" fill="${hd}"/>
+        <path d="M154,102 Q166,108 168,122 Q170,148 164,166 Q161,178 156,179 Q151,178 148,166 Q142,148 144,122 Q146,108 154,102 Z" fill="${hairHex}"/>
+        <rect x="146" y="114" width="19" height="8" rx="4" fill="${hd}"/>`;
+      return strands + cap("Q138,92 118,78 Q100,66 82,78 Q62,92 48,100");
     }
 
     // ── Straight: same front cap + straight-edged panels ──
