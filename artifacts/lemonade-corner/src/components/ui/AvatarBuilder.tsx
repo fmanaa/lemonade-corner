@@ -35,7 +35,7 @@ const SKIN_OPTIONS: { key: SkinTone; hex: string; label: string }[] = [
   { key: "black",  hex: "#4A2F1A", label: "Black"  },
   { key: "tan",    hex: "#C68642", label: "Tan"    },
   { key: "hazel",  hex: "#D4956A", label: "Hazel"  },
-  { key: "yellow", hex: "#F5E04A", label: "Yellow" },
+  { key: "yellow", hex: "#F2DC82", label: "Yellow" },
   { key: "beige",  hex: "#F5CBA7", label: "Beige"  },
   { key: "white",  hex: "#FDEBD0", label: "White"  },
 ];
