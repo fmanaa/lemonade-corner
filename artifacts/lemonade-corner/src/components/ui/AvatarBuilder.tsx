@@ -113,12 +113,15 @@ function buildEyeSvg(cx: number, cy: number, irisHex: string): string {
 }
 
 function buildGlassesSvg(): string {
+  // Eyes at (82,98) and (118,98). Lenses centred exactly on eyes.
+  // Left lens:  x=70–94  (centre 82),  y=90–106 (centre 98)
+  // Right lens: x=106–130 (centre 118), y=90–106 (centre 98)
   return `
-    <rect x="62" y="90" width="24" height="16" rx="8" fill="rgba(0,0,0,0.07)" stroke="#333" stroke-width="1.8"/>
-    <rect x="114" y="90" width="24" height="16" rx="8" fill="rgba(0,0,0,0.07)" stroke="#333" stroke-width="1.8"/>
-    <line x1="86" y1="98" x2="114" y2="98" stroke="#333" stroke-width="1.8"/>
-    <line x1="48" y1="97" x2="62" y2="97" stroke="#333" stroke-width="1.5"/>
-    <line x1="138" y1="97" x2="152" y2="97" stroke="#333" stroke-width="1.5"/>`;
+    <rect x="70"  y="90" width="24" height="16" rx="8" fill="rgba(0,0,0,0.08)" stroke="#444" stroke-width="1.8"/>
+    <rect x="106" y="90" width="24" height="16" rx="8" fill="rgba(0,0,0,0.08)" stroke="#444" stroke-width="1.8"/>
+    <line x1="94"  y1="98" x2="106" y2="98" stroke="#444" stroke-width="1.8"/>
+    <line x1="48"  y1="98" x2="70"  y2="98" stroke="#444" stroke-width="1.5"/>
+    <line x1="130" y1="98" x2="152" y2="98" stroke="#444" stroke-width="1.5"/>`;
 }
 
 function buildClothingSvg(type: ClothingType): string {
@@ -171,77 +174,111 @@ function buildClothingSvg(type: ClothingType): string {
 }
 
 function buildHairBackSvg(style: HairStyle, hairHex: string): string {
-  switch (style) {
-    case "long":
-      return `
-        <path d="M48,104 L40,162 Q48,178 62,172 L64,118" fill="${hairHex}"/>
-        <path d="M152,104 L160,162 Q152,178 138,172 L136,118" fill="${hairHex}"/>`;
-    case "straight":
-      return `
-        <path d="M48,104 L38,168 Q46,182 62,176 L64,118" fill="${hairHex}"/>
-        <path d="M152,104 L162,168 Q154,182 138,176 L136,118" fill="${hairHex}"/>`;
-    case "wavy":
-      return `
-        <path d="M48,104 L44,134 Q38,152 46,166 Q42,176 52,178 Q58,180 62,174 L60,118" fill="${hairHex}"/>
-        <path d="M152,104 L156,134 Q162,152 154,166 Q158,176 148,178 Q142,180 138,174 L140,118" fill="${hairHex}"/>`;
-    case "hijab":
-      return `<ellipse cx="100" cy="108" rx="66" ry="72" fill="${hairHex}"/>`;
-    default:
-      return "";
+  // Only the hijab needs a backing shape drawn BEFORE the head circle.
+  // Long/straight/wavy side panels are rendered inside buildHairFrontSvg (drawn after face features).
+  if (style === "hijab") {
+    return `<ellipse cx="100" cy="108" rx="66" ry="72" fill="${hairHex}"/>`;
   }
+  return "";
 }
 
 function buildHairFrontSvg(style: HairStyle, hairHex: string): string {
-  const hd = darken(hairHex, 12);
+  const hd = darken(hairHex, 15);
+
+  // ── Geometry reference ──────────────────────────────────────────────────
+  // Head: cx=100, cy=100, r=52
+  //   Left side:  (48, 100)   Right side: (152, 100)   Top: (100, 48)
+  // Arc over the top: M48,100 A52,52 0 0,0 152,100
+  //   sweep=0 → CCW on screen (y-down) → goes UP over the top ✓
+  //   sweep=1 → CW on screen            → goes DOWN under the head ✗
+  //
+  // Head circumference boundary points (r=52, center 100,100):
+  //   angle from vertical → (x, y)
+  //   ±0°  → (100, 48)         top
+  //   ±30° → (74,55)/(126,55)
+  //   ±50° → (60,67)/(140,67)
+  //   ±70° → (51,82)/(149,82)
+  //   ±90° → (48,100)/(152,100) sides
+
+  // All cap-style hairlines use this outer arc + a Q-curve hairline inner edge.
+  const cap = (innerHairline: string) =>
+    `<path d="M48,100 A52,52 0 0,0 152,100 ${innerHairline} Z" fill="${hairHex}"/>`;
+
   switch (style) {
+    // ── Short: temples y≈92, forehead peak y≈66 ──
     case "short":
-      return `<path d="M48,104 A52,52 0 0,1 152,104 L150,82 Q128,46 100,46 Q72,46 50,82 Z" fill="${hairHex}"/>`;
+      return cap("Q138,92 118,78 Q100,66 82,78 Q62,92 48,100");
+
+    // ── Fade: very high temple line y≈96, forehead y≈72 ──
     case "fade":
-      return `
-        <path d="M54,104 A46,46 0 0,1 146,104 L144,84 Q124,50 100,50 Q76,50 56,84 Z" fill="${hairHex}"/>
-        <path d="M48,104 Q48,94 54,84 L56,84 L54,104 Z" fill="${hairHex}" opacity="0.45"/>
-        <path d="M152,104 Q152,94 146,84 L144,84 L146,104 Z" fill="${hairHex}" opacity="0.45"/>`;
-    case "long":
-      return `<path d="M48,104 A52,52 0 0,1 152,104 L150,82 Q128,46 100,46 Q72,46 50,82 Z" fill="${hairHex}"/>`;
-    case "straight":
-      return `<path d="M48,104 A52,52 0 0,1 152,104 L150,82 Q128,46 100,46 Q72,46 50,82 Z" fill="${hairHex}"/>`;
-    case "wavy":
-      return `
-        <path d="M48,104 A52,52 0 0,1 152,104 L150,82 Q128,46 100,46 Q72,46 50,82 Z" fill="${hairHex}"/>
-        <path d="M48,104 Q52,114 48,122" stroke="${hairHex}" stroke-width="9" fill="none" stroke-linecap="round"/>
-        <path d="M152,104 Q148,114 152,122" stroke="${hairHex}" stroke-width="9" fill="none" stroke-linecap="round"/>`;
-    case "curly":
-      return `
-        <circle cx="100" cy="68"  r="17" fill="${hairHex}"/>
-        <circle cx="80"  cy="73"  r="14" fill="${hairHex}"/>
-        <circle cx="120" cy="73"  r="14" fill="${hairHex}"/>
-        <circle cx="64"  cy="90"  r="13" fill="${hairHex}"/>
-        <circle cx="136" cy="90"  r="13" fill="${hairHex}"/>
-        <circle cx="90"  cy="60"  r="12" fill="${hairHex}"/>
-        <circle cx="110" cy="60"  r="12" fill="${hairHex}"/>
-        <circle cx="74"  cy="62"  r="10" fill="${hd}"/>
-        <circle cx="126" cy="62"  r="10" fill="${hd}"/>
-        <circle cx="100" cy="54"  r="10" fill="${hd}"/>`;
+      return cap("Q142,96 124,84 Q100,72 76,84 Q58,96 48,100");
+
+    // ── Long: same front cap + flowing side panels ──
+    case "long": {
+      const panels = `
+        <path d="M46,100 Q36,126 36,156 Q38,175 52,179 L58,112 Q52,108 46,100 Z" fill="${hairHex}"/>
+        <path d="M154,100 Q164,126 164,156 Q162,175 148,179 L142,112 Q148,108 154,100 Z" fill="${hairHex}"/>`;
+      return panels + cap("Q138,92 118,78 Q100,66 82,78 Q62,92 48,100");
+    }
+
+    // ── Straight: same front cap + straight-edged panels ──
+    case "straight": {
+      const panels = `
+        <path d="M46,100 L36,165 Q40,181 54,179 L60,110 Q54,106 46,100 Z" fill="${hairHex}"/>
+        <path d="M154,100 L164,165 Q160,181 146,179 L140,110 Q146,106 154,100 Z" fill="${hairHex}"/>`;
+      return panels + cap("Q138,92 118,78 Q100,66 82,78 Q62,92 48,100");
+    }
+
+    // ── Wavy: same front cap + wavy-curved panels ──
+    case "wavy": {
+      const panels = `
+        <path d="M46,100 Q34,122 40,146 Q32,164 44,175 Q50,181 58,175 L60,110 Q54,106 46,100 Z" fill="${hairHex}"/>
+        <path d="M154,100 Q166,122 160,146 Q168,164 156,175 Q150,181 142,175 L140,110 Q146,106 154,100 Z" fill="${hairHex}"/>`;
+      return panels + cap("Q138,92 118,78 Q100,66 82,78 Q62,92 48,100");
+    }
+
+    // ── Curly: base cap + ringlet circles centered AT the head circumference ──
+    case "curly": {
+      const baseCap = cap("Q138,92 118,78 Q100,66 82,78 Q62,92 48,100");
+      const ringlets = `
+        <circle cx="51"  cy="82" r="12" fill="${hairHex}"/>
+        <circle cx="60"  cy="67" r="13" fill="${hairHex}"/>
+        <circle cx="74"  cy="55" r="13" fill="${hairHex}"/>
+        <circle cx="100" cy="48" r="14" fill="${hairHex}"/>
+        <circle cx="126" cy="55" r="13" fill="${hairHex}"/>
+        <circle cx="140" cy="67" r="13" fill="${hairHex}"/>
+        <circle cx="149" cy="82" r="12" fill="${hairHex}"/>
+        <circle cx="87"  cy="50" r="11" fill="${hd}"/>
+        <circle cx="113" cy="50" r="11" fill="${hd}"/>`;
+      return baseCap + ringlets;
+    }
+
+    // ── Frizzy: large circles centered OUTSIDE the head boundary (afro silhouette) ──
     case "frizzy":
       return `
-        <circle cx="100" cy="72"  r="28" fill="${hairHex}"/>
-        <circle cx="78"  cy="76"  r="20" fill="${hairHex}"/>
-        <circle cx="122" cy="76"  r="20" fill="${hairHex}"/>
-        <circle cx="60"  cy="96"  r="15" fill="${hairHex}"/>
-        <circle cx="140" cy="96"  r="15" fill="${hairHex}"/>
-        <circle cx="86"  cy="56"  r="16" fill="${hairHex}"/>
-        <circle cx="114" cy="56"  r="16" fill="${hairHex}"/>
-        <circle cx="68"  cy="68"  r="14" fill="${hd}"/>
-        <circle cx="132" cy="68"  r="14" fill="${hd}"/>
-        <circle cx="100" cy="50"  r="14" fill="${hd}"/>
-        <circle cx="74"  cy="54"  r="11" fill="${hd}"/>
-        <circle cx="126" cy="54"  r="11" fill="${hd}"/>`;
+        <circle cx="38"  cy="100" r="15" fill="${hairHex}"/>
+        <circle cx="42"  cy="78"  r="16" fill="${hairHex}"/>
+        <circle cx="52"  cy="57"  r="17" fill="${hairHex}"/>
+        <circle cx="68"  cy="42"  r="18" fill="${hairHex}"/>
+        <circle cx="100" cy="34"  r="20" fill="${hairHex}"/>
+        <circle cx="132" cy="42"  r="18" fill="${hairHex}"/>
+        <circle cx="148" cy="57"  r="17" fill="${hairHex}"/>
+        <circle cx="158" cy="78"  r="16" fill="${hairHex}"/>
+        <circle cx="162" cy="100" r="15" fill="${hairHex}"/>
+        <circle cx="80"  cy="36"  r="16" fill="${hd}"/>
+        <circle cx="120" cy="36"  r="16" fill="${hd}"/>
+        <circle cx="57"  cy="66"  r="14" fill="${hd}"/>
+        <circle cx="143" cy="66"  r="14" fill="${hd}"/>`;
+
+    // ── Hijab: evenodd ring — outer = head circle, inner = face oval ──
+    // Full outer circle: two CCW (sweep=0) semicircle arcs
+    // Inner oval cx=100, cy=104, rx=34, ry=44 → side points (66,104) and (134,104)
     case "hijab":
-      // Ring over head exposing face oval using evenodd
       return `<path d="
-          M48,100 A52,52 0 1,1 152,100 A52,52 0 1,1 48,100 Z
-          M67,104 A34,44 0 1,0 133,104 A34,44 0 1,0 67,104 Z
+          M48,100 A52,52 0 0,0 152,100 A52,52 0 0,0 48,100 Z
+          M66,104 A34,44 0 0,1 134,104 A34,44 0 0,1 66,104 Z
         " fill="${hairHex}" fill-rule="evenodd"/>`;
+
     default:
       return "";
   }
