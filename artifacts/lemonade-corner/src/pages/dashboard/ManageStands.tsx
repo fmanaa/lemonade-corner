@@ -22,7 +22,7 @@ const standSchema = z.object({
   name: z.string().min(3, "Stand name must be at least 3 characters"),
   description: z.string().min(10, "Please provide a short description"),
   charityId: z.coerce.number().min(1, "Please choose a charity"),
-  charityPercent: z.coerce.number().min(1).max(100),
+  charityPercent: z.coerce.number().min(0).max(100),
   bannerUrl: z.string().url("Must be a valid URL").optional().or(z.literal("")),
   logoUrl: z.string().url("Must be a valid URL").optional().or(z.literal("")),
 });
@@ -120,11 +120,9 @@ export default function ManageStands() {
   const CharityPickerField = ({ form }: { form: any }) => (
     <div className="p-4 bg-accent/10 rounded-lg border border-accent/20 space-y-4">
       <div>
-        <h3 className="font-serif font-bold text-accent-foreground flex items-center gap-2">
-          <HeartHandshake className="h-4 w-4" /> Charity Partner
-        </h3>
-        <p className="text-xs text-muted-foreground mt-1">
-          Lemonade Corner will donate a percentage of every sale to your chosen charity on your behalf.
+        <p className="text-sm text-muted-foreground flex items-center gap-2">
+          <HeartHandshake className="h-4 w-4 text-accent-foreground shrink-0" />
+          Lemonade Corner will automatically donate this percentage from every sale to a charity of your choosing.
         </p>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -153,8 +151,8 @@ export default function ManageStands() {
         <FormField control={form.control} name="charityPercent" render={({ field }) => (
           <FormItem>
             <FormLabel>% of Sales to Donate</FormLabel>
-            <FormControl><Input type="number" min="1" max="100" {...field} /></FormControl>
-            <FormDescription className="text-xs">Between 1% and 100%</FormDescription>
+            <FormControl><Input type="number" min="0" max="100" {...field} /></FormControl>
+            <FormDescription className="text-xs">Between 0% and 100%</FormDescription>
             <FormMessage />
           </FormItem>
         )} />
