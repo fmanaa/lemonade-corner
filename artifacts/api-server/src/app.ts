@@ -7,6 +7,9 @@ import { logger } from "./lib/logger";
 
 const app: Express = express();
 
+// Trust the reverse proxy so secure cookies work correctly behind HTTPS termination
+app.set("trust proxy", 1);
+
 app.use(
   pinoHttp({
     logger,
