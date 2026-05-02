@@ -14,7 +14,6 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { SunMedium } from "lucide-react";
 
 const loginSchema = z.object({
   email: z.string().email("Please enter a valid email address."),
@@ -46,8 +45,7 @@ export default function Login() {
       <div className="w-full max-w-md">
         <div className="flex justify-center mb-8">
           <Link href="/" className="flex items-center gap-2">
-            <SunMedium className="h-8 w-8 text-primary" />
-            <span className="font-serif text-3xl font-bold text-primary">Lemonade Corner</span>
+            <img src="/logo.png" alt="Lemonade Corner" className="h-28 w-auto" />
           </Link>
         </div>
         
