@@ -7,9 +7,9 @@ import { Label } from "@/components/ui/label";
 
 export type SkinTone = "black" | "brown" | "tan" | "hazel" | "yellow" | "beige" | "white";
 export type EyeColor = "brown" | "hazel" | "blue" | "green" | "black";
-export type HairStyle = "hijab" | "curly" | "long" | "short" | "fade" | "frizzy" | "wavy" | "straight";
-export type HairColor = "black" | "brown" | "blonde" | "orange" | "red" | "blue";
-export type ClothingType = "suit" | "hoodie" | "t-shirt" | "dress" | "abaya";
+export type HairStyle = "curly" | "long" | "short" | "fade" | "frizzy" | "wavy" | "straight";
+export type HairColor = "black" | "brown" | "blonde" | "orange" | "red";
+export type ClothingType = "suit" | "hoodie" | "t-shirt" | "dress";
 
 export interface AvatarConfig {
   skin: SkinTone;
@@ -57,7 +57,6 @@ const HAIR_STYLE_OPTIONS: { key: HairStyle; label: string }[] = [
   { key: "long",     label: "Long"     },
   { key: "straight", label: "Straight" },
   { key: "frizzy",   label: "Frizzy"   },
-  { key: "hijab",    label: "Hijab"    },
 ];
 
 const HAIR_COLOR_OPTIONS: { key: HairColor; hex: string; label: string }[] = [
@@ -66,7 +65,6 @@ const HAIR_COLOR_OPTIONS: { key: HairColor; hex: string; label: string }[] = [
   { key: "blonde", hex: "#E8C547", label: "Blonde" },
   { key: "orange", hex: "#E8753A", label: "Orange" },
   { key: "red",    hex: "#C0392B", label: "Red"    },
-  { key: "blue",   hex: "#4A90D9", label: "Blue"   },
 ];
 
 const CLOTHING_OPTIONS: { key: ClothingType; label: string }[] = [
@@ -74,7 +72,6 @@ const CLOTHING_OPTIONS: { key: ClothingType; label: string }[] = [
   { key: "hoodie",  label: "Hoodie"  },
   { key: "suit",    label: "Suit"    },
   { key: "dress",   label: "Dress"   },
-  { key: "abaya",   label: "Abaya"   },
 ];
 
 const CLOTHING_COLOR_MAP: Record<ClothingType, string> = {
@@ -82,7 +79,6 @@ const CLOTHING_COLOR_MAP: Record<ClothingType, string> = {
   hoodie:    "#E74C3C",
   suit:      "#2C3E50",
   dress:     "#9B59B6",
-  abaya:     "#1A1A2E",
 };
 
 const BROW_COLOR_MAP: Record<HairColor, string> = {
@@ -91,7 +87,6 @@ const BROW_COLOR_MAP: Record<HairColor, string> = {
   blonde: "#8B6914",
   orange: "#8B3A00",
   red:    "#7B1A14",
-  blue:   "#1A3A8B",
 };
 
 // ─── SVG builder ──────────────────────────────────────────────────────────
@@ -162,23 +157,13 @@ function buildClothingSvg(type: ClothingType): string {
         <path d="M52,172 Q42,168 36,177 L36,200 L52,200 Z" fill="${c}"/>
         <path d="M148,172 Q158,168 164,177 L164,200 L148,200 Z" fill="${c}"/>
         <path d="M83,156 Q100,162 117,156" stroke="rgba(255,255,255,0.35)" stroke-width="2" fill="none"/>`;
-    case "abaya":
-      return `
-        <path d="M44,220 L44,164 Q50,152 70,150 Q100,146 130,150 Q150,152 156,164 L156,220 Z" fill="${c}"/>
-        <path d="M44,164 Q28,160 20,174 L20,220 L44,220 Z" fill="${c}"/>
-        <path d="M156,164 Q172,160 180,174 L180,220 L156,220 Z" fill="${c}"/>
-        <path d="M70,150 Q100,146 130,150" stroke="rgba(255,255,255,0.12)" stroke-width="1.5" fill="none"/>`;
     default:
       return "";
   }
 }
 
-function buildHairBackSvg(style: HairStyle, hairHex: string): string {
-  // Only the hijab needs a backing shape drawn BEFORE the head circle.
+function buildHairBackSvg(_style: HairStyle, _hairHex: string): string {
   // Long/straight/wavy side panels are rendered inside buildHairFrontSvg (drawn after face features).
-  if (style === "hijab") {
-    return `<ellipse cx="100" cy="108" rx="66" ry="72" fill="${hairHex}"/>`;
-  }
   return "";
 }
 
@@ -272,15 +257,6 @@ function buildHairFrontSvg(style: HairStyle, hairHex: string): string {
         <circle cx="57"  cy="66"  r="14" fill="${hd}"/>
         <circle cx="143" cy="66"  r="14" fill="${hd}"/>`;
 
-    // ── Hijab: evenodd ring — outer = head circle, inner = face oval ──
-    // Full outer circle: two CCW (sweep=0) semicircle arcs
-    // Inner oval cx=100, cy=104, rx=34, ry=44 → side points (66,104) and (134,104)
-    case "hijab":
-      return `<path d="
-          M48,100 A52,52 0 0,0 152,100 A52,52 0 0,0 48,100 Z
-          M66,104 A34,44 0 0,1 134,104 A34,44 0 0,1 66,104 Z
-        " fill="${hairHex}" fill-rule="evenodd"/>`;
-
     default:
       return "";
   }
@@ -291,7 +267,7 @@ function buildAvatarSvg(cfg: AvatarConfig): string {
   const eyeHex  = EYE_OPTIONS.find(e => e.key === cfg.eyeColor)!.hex;
   const hairHex = HAIR_COLOR_OPTIONS.find(h => h.key === cfg.hairColor)!.hex;
   const skinDk  = darken(skinHex, 18);
-  const browHex = cfg.hairStyle === "hijab" ? "#3A2010" : BROW_COLOR_MAP[cfg.hairColor];
+  const browHex = BROW_COLOR_MAP[cfg.hairColor];
 
   const configComment = `<!-- avatar-config:${JSON.stringify(cfg)} -->`;
 
