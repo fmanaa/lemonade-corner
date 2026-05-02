@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 
 export type SkinTone = "black" | "brown" | "tan" | "hazel" | "yellow" | "beige" | "white";
 export type EyeColor = "brown" | "hazel" | "blue" | "green" | "black";
-export type HairStyle = "curly" | "pigtails" | "short" | "wavy" | "bun";
+export type HairStyle = "curly" | "pigtails" | "short" | "wavy" | "bun" | "hijab";
 export type HairColor = "black" | "brown" | "blonde" | "red";
 export type ClothingType = "suit" | "hoodie" | "t-shirt" | "dress";
 
@@ -55,6 +55,7 @@ const HAIR_STYLE_OPTIONS: { key: HairStyle; label: string }[] = [
   { key: "wavy",     label: "Long"     },
   { key: "pigtails", label: "Pigtails" },
   { key: "bun",      label: "Bun"      },
+  { key: "hijab",    label: "Hijab"    },
 ];
 
 const HAIR_COLOR_OPTIONS: { key: HairColor; hex: string; label: string }[] = [
@@ -170,6 +171,9 @@ function buildHairBackSvg(style: HairStyle, hairHex: string): string {
         <circle cx="100" cy="36" r="16" fill="${hairHex}"/>
         <circle cx="100" cy="33" r="9"  fill="${bh}"/>`;
     }
+    case "hijab":
+      // Full outer hijab shell drawn behind head — covers sides and drapes below
+      return `<path d="M40,100 C70,28 130,28 160,100 L162,158 Q152,174 100,178 Q48,174 38,158 Z" fill="${hairHex}"/>`;
     case "wavy":
       // Wavy edges on both sides using quadratic bezier curves
       return `<path d="M50,83 L150,83 Q155,104 150,126 Q145,148 150,169 Q155,190 150,212 L50,212 Q45,190 50,169 Q55,148 50,126 Q45,104 50,83 Z" fill="${hairHex}"/>`;
@@ -220,6 +224,31 @@ function buildHairFrontSvg(style: HairStyle, hairHex: string): string {
     // ── Bun: cap only — bun knot is drawn behind the head in buildHairBackSvg ──
     case "bun":
       return cap("Q138,92 118,78 Q100,66 82,78 Q62,92 48,100");
+
+    // ── Hijab: cap + ear covers + jaw strips + flower pattern (no hair/ears visible) ──
+    case "hijab": {
+      const hijabCap = cap("Q138,92 118,78 Q100,66 82,78 Q62,92 48,100");
+      // Cover ears and frame jaw with side strips
+      const frame = `
+        <circle cx="47"  cy="104" r="12" fill="${hairHex}"/>
+        <circle cx="153" cy="104" r="12" fill="${hairHex}"/>
+        <rect x="35" y="100" width="15" height="56" rx="5" fill="${hairHex}"/>
+        <rect x="150" y="100" width="15" height="56" rx="5" fill="${hairHex}"/>`;
+      // Small 4-petal flower helper
+      const fl = (x: number, y: number, s: number) => `
+        <ellipse cx="${x}" cy="${y-s}" rx="${+(s*.55).toFixed(1)}" ry="${s}" fill="white" fill-opacity=".55"/>
+        <ellipse cx="${x+s}" cy="${y}" rx="${s}" ry="${+(s*.55).toFixed(1)}" fill="white" fill-opacity=".55"/>
+        <ellipse cx="${x}" cy="${y+s}" rx="${+(s*.55).toFixed(1)}" ry="${s}" fill="white" fill-opacity=".55"/>
+        <ellipse cx="${x-s}" cy="${y}" rx="${s}" ry="${+(s*.55).toFixed(1)}" fill="white" fill-opacity=".55"/>
+        <circle  cx="${x}" cy="${y}" r="${+(s*.45).toFixed(1)}" fill="white" fill-opacity=".9"/>`;
+      // Flowers: on the cap (above inner hairline) and on the jaw strips
+      const flowers =
+        fl(100, 57, 5)  + fl(84, 70, 4)  + fl(116, 70, 4) +
+        fl(68,  83, 3.5)+ fl(132, 83, 3.5)+
+        fl(42, 118, 4)  + fl(158, 118, 4) +
+        fl(42, 140, 4)  + fl(158, 140, 4);
+      return hijabCap + frame + flowers;
+    }
 
     // ── Wavy: hair body is in buildHairBackSvg; only the cap needed here ──
     case "wavy":
