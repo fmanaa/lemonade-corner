@@ -32,11 +32,7 @@ export function Navbar() {
           <img src="/logo.png" alt="Lemonade Corner" className="h-20 w-auto" />
         </Link>
         <div className="flex flex-1 items-center justify-between space-x-2 md:justify-end">
-          <div className="w-full flex-1 md:w-auto md:flex-none">
-            <Link href="/browse" className="text-sm font-medium text-muted-foreground transition-colors hover:text-primary">
-              Browse Marketplace
-            </Link>
-          </div>
+          <div className="w-full flex-1 md:w-auto md:flex-none"></div>
           <nav className="flex items-center space-x-4">
             <Link href="/cart">
               <Button variant="ghost" size="icon" className="relative">
