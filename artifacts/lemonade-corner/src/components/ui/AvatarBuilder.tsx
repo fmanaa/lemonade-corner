@@ -52,7 +52,7 @@ const EYE_OPTIONS: { key: EyeColor; hex: string; label: string }[] = [
 const HAIR_STYLE_OPTIONS: { key: HairStyle; label: string }[] = [
   { key: "short",    label: "Short"    },
   { key: "curly",    label: "Curly"    },
-  { key: "wavy",     label: "Wavy"     },
+  { key: "wavy",     label: "Long"     },
   { key: "pigtails", label: "Pigtails" },
   { key: "bun",      label: "Bun"      },
 ];
