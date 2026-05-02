@@ -162,22 +162,13 @@ function buildClothingSvg(type: ClothingType): string {
 }
 
 function buildHairBackSvg(style: HairStyle, hairHex: string): string {
-  // Drawn BEFORE the head circle. Two tapered strips — one per side — that follow
-  // the head's outer edge and narrow to sit just beside the neck below the chin.
-  // Head left boundary at y=100: x=48. Neck: x=87–113.
+  // One solid rectangle behind the head. The head circle covers the face area;
+  // the hair shows on the sides and spans the full width behind the neck.
   switch (style) {
-    // ── Straight: clean vertical outer edge, tapers to beside neck ──
     case "straight":
-      return `
-        <path d="M48,92 L28,100 L28,152 Q42,163 72,168 L72,212 L87,212 L87,168 Q62,163 52,152 Q48,125 48,92 Z" fill="${hairHex}"/>
-        <path d="M152,92 L172,100 L172,152 Q158,163 128,168 L128,212 L113,212 L113,168 Q138,163 148,152 Q152,125 152,92 Z" fill="${hairHex}"/>`;
-
-    // ── Wavy: outer edge curves in and out, same taper to neck ──
+      return `<rect x="40" y="78" width="120" height="134" rx="6" fill="${hairHex}"/>`;
     case "wavy":
-      return `
-        <path d="M48,92 Q26,102 22,122 Q28,142 24,152 Q40,163 70,168 L70,212 L87,212 L87,168 Q62,163 52,152 Q48,125 48,92 Z" fill="${hairHex}"/>
-        <path d="M152,92 Q174,102 178,122 Q172,142 176,152 Q160,163 130,168 L130,212 L113,212 L113,168 Q138,163 148,152 Q152,125 152,92 Z" fill="${hairHex}"/>`;
-
+      return `<rect x="36" y="78" width="128" height="134" rx="10" fill="${hairHex}"/>`;
     default:
       return "";
   }
