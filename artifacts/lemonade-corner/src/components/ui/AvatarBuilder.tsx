@@ -166,9 +166,9 @@ function buildHairBackSvg(style: HairStyle, hairHex: string): string {
   // the hair shows on the sides and spans the full width behind the neck.
   switch (style) {
     case "straight":
-      return `<rect x="40" y="78" width="120" height="134" rx="6" fill="${hairHex}"/>`;
+      return `<rect x="50" y="78" width="100" height="134" rx="4" fill="${hairHex}"/>`;
     case "wavy":
-      return `<rect x="36" y="78" width="128" height="134" rx="10" fill="${hairHex}"/>`;
+      return `<rect x="48" y="78" width="104" height="134" rx="6" fill="${hairHex}"/>`;
     default:
       return "";
   }
