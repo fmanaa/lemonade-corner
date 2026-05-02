@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 export type SkinTone = "black" | "brown" | "tan" | "hazel" | "yellow" | "beige" | "white";
 export type EyeColor = "brown" | "hazel" | "blue" | "green" | "black";
 export type HairStyle = "curly" | "pigtails" | "short" | "wavy" | "bun";
-export type HairColor = "black" | "brown" | "blonde" | "orange" | "red";
+export type HairColor = "black" | "brown" | "blonde" | "red";
 export type ClothingType = "suit" | "hoodie" | "t-shirt" | "dress";
 
 export interface AvatarConfig {
@@ -61,7 +61,6 @@ const HAIR_COLOR_OPTIONS: { key: HairColor; hex: string; label: string }[] = [
   { key: "black",  hex: "#1A1A1A", label: "Black"  },
   { key: "brown",  hex: "#6B3A2A", label: "Brown"  },
   { key: "blonde", hex: "#E8C547", label: "Blonde" },
-  { key: "orange", hex: "#E8753A", label: "Orange" },
   { key: "red",    hex: "#C0392B", label: "Red"    },
 ];
 
@@ -83,7 +82,6 @@ const BROW_COLOR_MAP: Record<HairColor, string> = {
   black:  "#1A1A1A",
   brown:  "#4A2810",
   blonde: "#8B6914",
-  orange: "#8B3A00",
   red:    "#7B1A14",
 };
 
