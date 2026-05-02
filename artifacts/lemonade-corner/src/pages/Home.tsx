@@ -23,7 +23,7 @@ export default function Home() {
         <div className="container max-w-screen-xl relative z-10 px-4 md:px-8 mx-auto flex flex-col items-center text-center">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary-foreground text-sm font-medium mb-6">
             <SunMedium className="h-4 w-4 text-primary" />
-            Summer deals are here!
+            Summer sun, weekend fun, and young entrepreneurs getting it done!
           </div>
           <h1 className="text-5xl md:text-7xl font-serif font-bold text-foreground mb-6 max-w-4xl tracking-tight leading-tight">
             A Joyful Marketplace for <span className="text-primary italic">Little Makers</span>
