@@ -230,8 +230,6 @@ function buildHairFrontSvg(style: HairStyle, hairHex: string): string {
       const hijabCap = `<path d="M48,100 A52,52 0 0,1 152,100 Q138,92 118,78 Q100,66 82,78 Q62,92 48,100 Z" fill="${hj}"/>`;
       // Narrower U-shaped piece: sides cover ears, bottom spans full width across neck
       const frame = `
-        <circle cx="47"  cy="104" r="10" fill="${hj}"/>
-        <circle cx="153" cy="104" r="10" fill="${hj}"/>
         <path d="M40,100 L54,100 L54,148 L146,148 L146,100 L160,100 L160,175 L40,175 Z" fill="${hj}"/>`;
       // Small 4-petal flower helper
       const fl = (x: number, y: number, s: number) => `
