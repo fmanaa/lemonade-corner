@@ -161,9 +161,25 @@ function buildClothingSvg(type: ClothingType): string {
   }
 }
 
-function buildHairBackSvg(_style: HairStyle, _hairHex: string): string {
-  // Long/straight/wavy side panels are rendered inside buildHairFrontSvg (drawn after face features).
-  return "";
+function buildHairBackSvg(style: HairStyle, hairHex: string): string {
+  // Drawn BEFORE the head circle so the head skin covers the centre,
+  // leaving visible hair on the sides and hanging below.
+  switch (style) {
+    // ── Straight: wide shape with straight vertical sides ──
+    case "straight":
+      return `<path d="M48,90 L26,102 L26,212 L174,212 L174,102 L152,90 Q128,80 100,78 Q72,80 48,90 Z" fill="${hairHex}"/>`;
+
+    // ── Wavy: same footprint but S-curved side edges ──
+    case "wavy":
+      return `<path d="
+        M48,90 Q22,100 20,116 Q14,138 24,154 Q14,174 22,192 Q28,208 44,212
+        L156,212 Q172,208 178,192 Q186,174 176,154 Q186,138 180,116
+        Q178,100 152,90 Q128,80 100,78 Q72,80 48,90 Z
+      " fill="${hairHex}"/>`;
+
+    default:
+      return "";
+  }
 }
 
 function buildHairFrontSvg(style: HairStyle, hairHex: string): string {
@@ -205,21 +221,13 @@ function buildHairFrontSvg(style: HairStyle, hairHex: string): string {
       return strands + cap("Q138,92 118,78 Q100,66 82,78 Q62,92 48,100");
     }
 
-    // ── Straight: same front cap + straight-edged panels ──
-    case "straight": {
-      const panels = `
-        <path d="M46,100 L36,165 Q40,181 54,179 L60,110 Q54,106 46,100 Z" fill="${hairHex}"/>
-        <path d="M154,100 L164,165 Q160,181 146,179 L140,110 Q146,106 154,100 Z" fill="${hairHex}"/>`;
-      return panels + cap("Q138,92 118,78 Q100,66 82,78 Q62,92 48,100");
-    }
+    // ── Straight: hair body is in buildHairBackSvg; only the cap needed here ──
+    case "straight":
+      return cap("Q138,92 118,78 Q100,66 82,78 Q62,92 48,100");
 
-    // ── Wavy: same front cap + wavy-curved panels ──
-    case "wavy": {
-      const panels = `
-        <path d="M46,100 Q34,122 40,146 Q32,164 44,175 Q50,181 58,175 L60,110 Q54,106 46,100 Z" fill="${hairHex}"/>
-        <path d="M154,100 Q166,122 160,146 Q168,164 156,175 Q150,181 142,175 L140,110 Q146,106 154,100 Z" fill="${hairHex}"/>`;
-      return panels + cap("Q138,92 118,78 Q100,66 82,78 Q62,92 48,100");
-    }
+    // ── Wavy: hair body is in buildHairBackSvg; only the cap needed here ──
+    case "wavy":
+      return cap("Q138,92 118,78 Q100,66 82,78 Q62,92 48,100");
 
     // ── Curly: base cap + ringlet circles centered AT the head circumference ──
     case "curly": {
