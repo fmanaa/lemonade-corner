@@ -201,8 +201,10 @@ function buildHairFrontSvg(style: HairStyle, hairHex: string): string {
   //   ±90° → (48,100)/(152,100) sides
 
   // All cap-style hairlines use this outer arc + a Q-curve hairline inner edge.
+  // sweep=1 → clockwise on screen (y-down SVG) → LEFT→TOP→RIGHT (over the head) ✓
+  // sweep=0 → counter-clockwise                → LEFT→BOTTOM→RIGHT (under the head) ✗
   const cap = (innerHairline: string) =>
-    `<path d="M48,100 A52,52 0 0,0 152,100 ${innerHairline} Z" fill="${hairHex}"/>`;
+    `<path d="M48,100 A52,52 0 0,1 152,100 ${innerHairline} Z" fill="${hairHex}"/>`;
 
   switch (style) {
     // ── Short: temples y≈92, forehead peak y≈66 ──
