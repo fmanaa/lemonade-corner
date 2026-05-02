@@ -291,10 +291,11 @@ ${configComment}
   ${buildClothingSvg(cfg.clothing)}
   <rect x="87" y="149" width="26" height="22" rx="3" fill="${skinHex}"/>
   <circle cx="100" cy="100" r="52" fill="${skinHex}"/>
+  ${cfg.hairStyle !== "hijab" ? `
   <circle cx="47"  cy="104" r="9" fill="${skinHex}"/>
   <circle cx="153" cy="104" r="9" fill="${skinHex}"/>
   <circle cx="47"  cy="104" r="5" fill="${skinDk}"/>
-  <circle cx="153" cy="104" r="5" fill="${skinDk}"/>
+  <circle cx="153" cy="104" r="5" fill="${skinDk}"/>` : ""}
   ${buildEyeSvg(82, 98, eyeHex)}
   ${buildEyeSvg(118, 98, eyeHex)}
   <path d="M74,87 Q82,83 90,87" stroke="${browHex}" stroke-width="2.5" fill="none" stroke-linecap="round"/>
