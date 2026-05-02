@@ -32,7 +32,7 @@ const DEFAULT_CONFIG: AvatarConfig = {
 // ─── Color/style maps ──────────────────────────────────────────────────────
 
 const SKIN_OPTIONS: { key: SkinTone; hex: string; label: string }[] = [
-  { key: "black",  hex: "#2D1B00", label: "Black"  },
+  { key: "black",  hex: "#4A2F1A", label: "Black"  },
   { key: "tan",    hex: "#C68642", label: "Tan"    },
   { key: "hazel",  hex: "#D4956A", label: "Hazel"  },
   { key: "yellow", hex: "#F0C040", label: "Yellow" },
