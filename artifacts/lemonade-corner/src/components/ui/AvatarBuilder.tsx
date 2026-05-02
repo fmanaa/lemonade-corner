@@ -35,7 +35,7 @@ const SKIN_OPTIONS: { key: SkinTone; hex: string; label: string }[] = [
   { key: "black",  hex: "#4A2F1A", label: "Black"  },
   { key: "tan",    hex: "#C68642", label: "Tan"    },
   { key: "hazel",  hex: "#D4956A", label: "Hazel"  },
-  { key: "yellow", hex: "#F0C040", label: "Yellow" },
+  { key: "yellow", hex: "#F5E04A", label: "Yellow" },
   { key: "beige",  hex: "#F5CBA7", label: "Beige"  },
   { key: "white",  hex: "#FDEBD0", label: "White"  },
 ];
@@ -60,7 +60,7 @@ const HAIR_STYLE_OPTIONS: { key: HairStyle; label: string }[] = [
 const HAIR_COLOR_OPTIONS: { key: HairColor; hex: string; label: string }[] = [
   { key: "black",  hex: "#1A1A1A", label: "Black"  },
   { key: "brown",  hex: "#6B3A2A", label: "Brown"  },
-  { key: "blonde", hex: "#E8C547", label: "Blonde" },
+  { key: "blonde", hex: "#C8901E", label: "Blonde" },
   { key: "red",    hex: "#C0392B", label: "Red"    },
 ];
 
