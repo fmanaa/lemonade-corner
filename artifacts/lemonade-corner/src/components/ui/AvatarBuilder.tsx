@@ -173,7 +173,7 @@ function buildHairBackSvg(style: HairStyle, hairHex: string): string {
     }
     case "hijab":
       // Full outer hijab shell drawn behind head — covers sides and drapes below
-      return `<path d="M40,100 C70,28 130,28 160,100 L162,158 Q152,174 100,178 Q48,174 38,158 Z" fill="${hairHex}"/>`;
+      return `<path d="M44,100 C72,30 128,30 156,100 L158,158 Q150,172 100,176 Q50,172 42,158 Z" fill="#F06292"/>`;
     case "wavy":
       // Wavy edges on both sides using quadratic bezier curves
       return `<path d="M50,83 L150,83 Q155,104 150,126 Q145,148 150,169 Q155,190 150,212 L50,212 Q45,190 50,169 Q55,148 50,126 Q45,104 50,83 Z" fill="${hairHex}"/>`;
@@ -227,12 +227,13 @@ function buildHairFrontSvg(style: HairStyle, hairHex: string): string {
 
     // ── Hijab: cap + ear covers + jaw strips + flower pattern (no hair/ears visible) ──
     case "hijab": {
-      const hijabCap = cap("Q138,92 118,78 Q100,66 82,78 Q62,92 48,100");
-      // One contiguous U-shaped piece: sides cover ears, bottom spans full width across neck
+      const hj = "#F06292"; // hijab is always pink
+      const hijabCap = `<path d="M48,100 A52,52 0 0,1 152,100 Q138,92 118,78 Q100,66 82,78 Q62,92 48,100 Z" fill="${hj}"/>`;
+      // Narrower U-shaped piece: sides cover ears, bottom spans full width across neck
       const frame = `
-        <circle cx="47"  cy="104" r="12" fill="${hairHex}"/>
-        <circle cx="153" cy="104" r="12" fill="${hairHex}"/>
-        <path d="M35,100 L58,100 L58,148 L142,148 L142,100 L165,100 L165,175 L35,175 Z" fill="${hairHex}"/>`;
+        <circle cx="47"  cy="104" r="10" fill="${hj}"/>
+        <circle cx="153" cy="104" r="10" fill="${hj}"/>
+        <path d="M40,100 L54,100 L54,148 L146,148 L146,100 L160,100 L160,175 L40,175 Z" fill="${hj}"/>`;
       // Small 4-petal flower helper
       const fl = (x: number, y: number, s: number) => `
         <ellipse cx="${x}" cy="${y-s}" rx="${+(s*.55).toFixed(1)}" ry="${s}" fill="white" fill-opacity=".55"/>
