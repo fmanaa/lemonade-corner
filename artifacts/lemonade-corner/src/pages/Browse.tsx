@@ -177,7 +177,7 @@ export default function Browse() {
                         
                         <div className="flex items-center text-sm font-medium text-accent-foreground bg-accent/20 px-3 py-1.5 rounded-md w-fit">
                           <HeartHandshake className="h-4 w-4 mr-2" />
-                          {stand.charityPercent}% to {stand.charityName}
+                          {stand.charityPercent}% donated to {stand.charityName}
                         </div>
                       </CardContent>
                     </Card>

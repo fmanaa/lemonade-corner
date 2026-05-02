@@ -61,15 +61,23 @@ export interface UpdateKidBody {
   avatarUrl?: string | null;
 }
 
+export interface Charity {
+  id: number;
+  name: string;
+  description: string;
+  website?: string | null;
+}
+
 export interface Stand {
   id: number;
   kidId: number;
   kidName: string;
+  charityId: number;
+  charityName: string;
   name: string;
   description: string;
   bannerUrl?: string | null;
   logoUrl?: string | null;
-  charityName: string;
   charityPercent: number;
   productCount: number;
   totalSales: number;
@@ -82,7 +90,7 @@ export interface CreateStandBody {
   description: string;
   bannerUrl?: string | null;
   logoUrl?: string | null;
-  charityName: string;
+  charityId: number;
   charityPercent: number;
 }
 
@@ -91,7 +99,7 @@ export interface UpdateStandBody {
   description?: string;
   bannerUrl?: string | null;
   logoUrl?: string | null;
-  charityName?: string;
+  charityId?: number;
   charityPercent?: number;
 }
 

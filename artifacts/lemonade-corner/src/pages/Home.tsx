@@ -29,7 +29,7 @@ export default function Home() {
             A Joyful Marketplace for <span className="text-primary italic">Little Makers</span>
           </h1>
           <p className="text-xl text-muted-foreground mb-10 max-w-2xl">
-            Support kid entrepreneurs selling their handmade crafts, treats, and treasures. Every purchase gives back to a charity of their choice.
+            Support kid entrepreneurs selling their handmade crafts, treats, and treasures. Lemonade Corner donates a portion of every sale to a charity chosen by each family.
           </p>
           <div className="flex flex-col sm:flex-row gap-4">
             <Link href="/browse">
@@ -151,7 +151,7 @@ export default function Home() {
                       
                       <div className="mt-auto flex items-center text-xs font-bold uppercase tracking-wider text-accent-foreground bg-accent/20 px-4 py-2 rounded-full">
                         <HeartHandshake className="h-4 w-4 mr-2" />
-                        {stand.charityPercent}% to {stand.charityName}
+                        {stand.charityPercent}% donated to {stand.charityName}
                       </div>
                     </CardContent>
                   </Card>
@@ -250,7 +250,7 @@ export default function Home() {
                         {item.amount && (
                           <>
                             <span className="h-1 w-1 bg-border rounded-full"></span>
-                            <span className="font-bold text-accent-foreground">+${item.amount.toFixed(2)} for charity</span>
+                            <span className="font-bold text-accent-foreground">+${item.amount.toFixed(2)} donated by Lemonade Corner</span>
                           </>
                         )}
                       </p>

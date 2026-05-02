@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import { eq, and, sql, ilike } from "drizzle-orm";
-import { db, standsTable, kidsTable, productsTable, ordersTable, orderItemsTable, activityTable } from "@workspace/db";
+import { db, standsTable, kidsTable, productsTable, ordersTable, orderItemsTable, activityTable, charitiesTable } from "@workspace/db";
 import {
   CreateStandBody,
   UpdateStandBody,
@@ -26,6 +26,7 @@ const router: IRouter = Router();
 
 async function buildStandResponse(stand: typeof standsTable.$inferSelect) {
   const kid = await db.select().from(kidsTable).where(eq(kidsTable.id, stand.kidId)).then(r => r[0]);
+  const charity = await db.select().from(charitiesTable).where(eq(charitiesTable.id, stand.charityId)).then(r => r[0]);
   const products = await db.select().from(productsTable).where(eq(productsTable.standId, stand.id));
 
   const orderItemRows = await db
@@ -40,11 +41,12 @@ async function buildStandResponse(stand: typeof standsTable.$inferSelect) {
     id: stand.id,
     kidId: stand.kidId,
     kidName: kid?.name ?? "Unknown",
+    charityId: stand.charityId,
+    charityName: charity?.name ?? "Unknown Charity",
     name: stand.name,
     description: stand.description,
     bannerUrl: stand.bannerUrl ?? null,
     logoUrl: stand.logoUrl ?? null,
-    charityName: stand.charityName,
     charityPercent: parseFloat(stand.charityPercent as string),
     productCount: products.length,
     totalSales,
@@ -111,15 +113,25 @@ router.post("/stands", async (req, res): Promise<void> => {
     return;
   }
 
+  const [charity] = await db
+    .select()
+    .from(charitiesTable)
+    .where(eq(charitiesTable.id, parsed.data.charityId));
+
+  if (!charity) {
+    res.status(400).json({ error: "Charity not found" });
+    return;
+  }
+
   const [stand] = await db
     .insert(standsTable)
     .values({
       kidId: parsed.data.kidId,
+      charityId: parsed.data.charityId,
       name: parsed.data.name,
       description: parsed.data.description,
       bannerUrl: parsed.data.bannerUrl ?? null,
       logoUrl: parsed.data.logoUrl ?? null,
-      charityName: parsed.data.charityName,
       charityPercent: String(parsed.data.charityPercent),
     })
     .returning();
@@ -193,12 +205,23 @@ router.patch("/stands/:standId", async (req, res): Promise<void> => {
     return;
   }
 
+  if (parsed.data.charityId !== undefined) {
+    const [charity] = await db
+      .select()
+      .from(charitiesTable)
+      .where(eq(charitiesTable.id, parsed.data.charityId));
+    if (!charity) {
+      res.status(400).json({ error: "Charity not found" });
+      return;
+    }
+  }
+
   const updateData: Partial<typeof standsTable.$inferInsert> = {};
   if (parsed.data.name) updateData.name = parsed.data.name;
   if (parsed.data.description) updateData.description = parsed.data.description;
   if (parsed.data.bannerUrl !== undefined) updateData.bannerUrl = parsed.data.bannerUrl ?? null;
   if (parsed.data.logoUrl !== undefined) updateData.logoUrl = parsed.data.logoUrl ?? null;
-  if (parsed.data.charityName) updateData.charityName = parsed.data.charityName;
+  if (parsed.data.charityId !== undefined) updateData.charityId = parsed.data.charityId;
   if (parsed.data.charityPercent !== undefined) updateData.charityPercent = String(parsed.data.charityPercent);
 
   const [updated] = await db

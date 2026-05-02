@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
-import { useListStands, useListKids, useCreateStand, useUpdateStand, useDeleteStand } from "@workspace/api-client-react";
+import { useListStands, useListKids, useCreateStand, useUpdateStand, useDeleteStand, useListCharities } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -12,7 +12,7 @@ import { Plus, Pencil, Trash2, Loader2, Store, HeartHandshake } from "lucide-rea
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "wouter";
@@ -21,7 +21,7 @@ const standSchema = z.object({
   kidId: z.coerce.number().min(1, "Please select a kid"),
   name: z.string().min(3, "Stand name must be at least 3 characters"),
   description: z.string().min(10, "Please provide a short description"),
-  charityName: z.string().min(2, "Charity name is required"),
+  charityId: z.coerce.number().min(1, "Please choose a charity"),
   charityPercent: z.coerce.number().min(1).max(100),
   bannerUrl: z.string().url("Must be a valid URL").optional().or(z.literal("")),
   logoUrl: z.string().url("Must be a valid URL").optional().or(z.literal("")),
@@ -30,20 +30,21 @@ const standSchema = z.object({
 export default function ManageStands() {
   const { data: stands, isLoading: isLoadingStands } = useListStands();
   const { data: kids, isLoading: isLoadingKids } = useListKids();
-  
+  const { data: charities, isLoading: isLoadingCharities } = useListCharities();
+
   const createStandMutation = useCreateStand();
   const updateStandMutation = useUpdateStand();
   const deleteStandMutation = useDeleteStand();
-  
+
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  
+
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [editingStand, setEditingStand] = useState<number | null>(null);
 
   const createForm = useForm<z.infer<typeof standSchema>>({
     resolver: zodResolver(standSchema),
-    defaultValues: { name: "", description: "", charityName: "", charityPercent: 10, bannerUrl: "", logoUrl: "" }
+    defaultValues: { name: "", description: "", charityId: 0, charityPercent: 10, bannerUrl: "", logoUrl: "" }
   });
 
   const editForm = useForm<z.infer<typeof standSchema>>({
@@ -51,16 +52,16 @@ export default function ManageStands() {
   });
 
   const onSubmitCreate = (values: z.infer<typeof standSchema>) => {
-    createStandMutation.mutate({ 
+    createStandMutation.mutate({
       data: {
         kidId: values.kidId,
         name: values.name,
         description: values.description,
-        charityName: values.charityName,
+        charityId: values.charityId,
         charityPercent: values.charityPercent,
         bannerUrl: values.bannerUrl || null,
         logoUrl: values.logoUrl || null
-      } 
+      }
     }, {
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: ["/api/stands"] });
@@ -73,16 +74,16 @@ export default function ManageStands() {
 
   const onSubmitEdit = (values: z.infer<typeof standSchema>) => {
     if (!editingStand) return;
-    updateStandMutation.mutate({ 
+    updateStandMutation.mutate({
       standId: editingStand,
       data: {
         name: values.name,
         description: values.description,
-        charityName: values.charityName,
+        charityId: values.charityId,
         charityPercent: values.charityPercent,
         bannerUrl: values.bannerUrl || null,
         logoUrl: values.logoUrl || null
-      } 
+      }
     }, {
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: ["/api/stands"] });
@@ -103,10 +104,10 @@ export default function ManageStands() {
 
   const openEditModal = (stand: any) => {
     editForm.reset({
-      kidId: stand.kidId, // Cannot be changed typically, but needed for schema
+      kidId: stand.kidId,
       name: stand.name,
       description: stand.description,
-      charityName: stand.charityName,
+      charityId: stand.charityId,
       charityPercent: stand.charityPercent,
       bannerUrl: stand.bannerUrl || "",
       logoUrl: stand.logoUrl || ""
@@ -116,6 +117,56 @@ export default function ManageStands() {
 
   const hasKids = kids && kids.length > 0;
 
+  const CharityPickerField = ({ form }: { form: any }) => (
+    <div className="p-4 bg-accent/10 rounded-lg border border-accent/20 space-y-4">
+      <div>
+        <h3 className="font-serif font-bold text-accent-foreground flex items-center gap-2">
+          <HeartHandshake className="h-4 w-4" /> Charity Partner
+        </h3>
+        <p className="text-xs text-muted-foreground mt-1">
+          Lemonade Corner will donate a percentage of every sale to your chosen charity on your behalf.
+        </p>
+      </div>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <FormField control={form.control} name="charityId" render={({ field }) => (
+          <FormItem>
+            <FormLabel>Choose a Charity</FormLabel>
+            <Select onValueChange={field.onChange} value={field.value?.toString()}>
+              <FormControl>
+                <SelectTrigger>
+                  <SelectValue placeholder="Select a charity…" />
+                </SelectTrigger>
+              </FormControl>
+              <SelectContent>
+                {isLoadingCharities ? (
+                  <SelectItem value="0" disabled>Loading…</SelectItem>
+                ) : charities?.map(c => (
+                  <SelectItem key={c.id} value={c.id.toString()}>
+                    {c.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <FormMessage />
+          </FormItem>
+        )} />
+        <FormField control={form.control} name="charityPercent" render={({ field }) => (
+          <FormItem>
+            <FormLabel>% of Sales to Donate</FormLabel>
+            <FormControl><Input type="number" min="1" max="100" {...field} /></FormControl>
+            <FormDescription className="text-xs">Between 1% and 100%</FormDescription>
+            <FormMessage />
+          </FormItem>
+        )} />
+      </div>
+      {form.watch("charityId") > 0 && charities && (
+        <div className="text-xs text-muted-foreground bg-background rounded-md px-3 py-2 border">
+          {charities.find((c: any) => c.id === Number(form.watch("charityId")))?.description}
+        </div>
+      )}
+    </div>
+  );
+
   return (
     <DashboardLayout>
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
@@ -123,7 +174,7 @@ export default function ManageStands() {
           <h1 className="text-3xl font-serif font-bold text-foreground">Manage Stands</h1>
           <p className="text-muted-foreground mt-1">Set up and manage shops for your kids.</p>
         </div>
-        
+
         <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
           <DialogTrigger asChild>
             <Button className="hover-elevate" disabled={!hasKids || isLoadingKids}>
@@ -163,7 +214,7 @@ export default function ManageStands() {
                     </FormItem>
                   )} />
                 </div>
-                
+
                 <FormField control={createForm.control} name="description" render={({ field }) => (
                   <FormItem>
                     <FormLabel>Description</FormLabel>
@@ -172,27 +223,7 @@ export default function ManageStands() {
                   </FormItem>
                 )} />
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 bg-accent/10 rounded-lg border border-accent/20">
-                  <div className="md:col-span-2">
-                    <h3 className="font-serif font-bold text-accent-foreground flex items-center gap-2">
-                      <HeartHandshake className="h-4 w-4" /> Charity Partner
-                    </h3>
-                  </div>
-                  <FormField control={createForm.control} name="charityName" render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Charity Name</FormLabel>
-                      <FormControl><Input placeholder="Local Animal Shelter" {...field} /></FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )} />
-                  <FormField control={createForm.control} name="charityPercent" render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>% of Sales to Donate</FormLabel>
-                      <FormControl><Input type="number" min="1" max="100" {...field} /></FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )} />
-                </div>
+                <CharityPickerField form={createForm} />
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <FormField control={createForm.control} name="logoUrl" render={({ field }) => (
@@ -249,7 +280,7 @@ export default function ManageStands() {
                   <FormMessage />
                 </FormItem>
               )} />
-              
+
               <FormField control={editForm.control} name="description" render={({ field }) => (
                 <FormItem>
                   <FormLabel>Description</FormLabel>
@@ -258,27 +289,7 @@ export default function ManageStands() {
                 </FormItem>
               )} />
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 bg-accent/10 rounded-lg border border-accent/20">
-                <div className="md:col-span-2">
-                  <h3 className="font-serif font-bold text-accent-foreground flex items-center gap-2">
-                    <HeartHandshake className="h-4 w-4" /> Charity Partner
-                  </h3>
-                </div>
-                <FormField control={editForm.control} name="charityName" render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Charity Name</FormLabel>
-                    <FormControl><Input {...field} /></FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )} />
-                <FormField control={editForm.control} name="charityPercent" render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>% of Sales to Donate</FormLabel>
-                    <FormControl><Input type="number" min="1" max="100" {...field} /></FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )} />
-              </div>
+              <CharityPickerField form={editForm} />
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <FormField control={editForm.control} name="logoUrl" render={({ field }) => (
@@ -330,7 +341,7 @@ export default function ManageStands() {
                     <span className="font-serif font-bold text-xl text-primary">{stand.name.charAt(0)}</span>
                   )}
                 </div>
-                
+
                 <div className="flex justify-between items-start">
                   <div>
                     <h3 className="font-serif text-xl font-bold">{stand.name}</h3>
@@ -340,9 +351,9 @@ export default function ManageStands() {
                     <Button variant="link" size="sm" className="px-0">View Public Page</Button>
                   </Link>
                 </div>
-                
+
                 <p className="text-sm text-foreground/80 mb-4 line-clamp-2">{stand.description}</p>
-                
+
                 <div className="grid grid-cols-2 gap-4 mb-4">
                   <div className="bg-muted/30 p-3 rounded-lg border">
                     <p className="text-xs text-muted-foreground">Total Sales</p>
@@ -353,10 +364,10 @@ export default function ManageStands() {
                     <p className="font-bold text-lg">{stand.productCount}</p>
                   </div>
                 </div>
-                
+
                 <div className="flex items-center text-xs font-medium text-accent-foreground bg-accent/10 px-3 py-2 rounded-md border border-accent/20">
-                  <HeartHandshake className="h-3.5 w-3.5 mr-2" />
-                  Donating {stand.charityPercent}% to {stand.charityName}
+                  <HeartHandshake className="h-3.5 w-3.5 mr-2 shrink-0" />
+                  We donate {stand.charityPercent}% of sales to {stand.charityName} on your behalf
                 </div>
               </CardContent>
               <CardFooter className="bg-muted/10 border-t p-4 flex justify-between">
@@ -382,7 +393,7 @@ export default function ManageStands() {
                       </AlertDialogHeader>
                       <AlertDialogFooter>
                         <AlertDialogCancel>Cancel</AlertDialogCancel>
-                        <AlertDialogAction 
+                        <AlertDialogAction
                           onClick={() => handleDelete(stand.id)}
                           className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                         >

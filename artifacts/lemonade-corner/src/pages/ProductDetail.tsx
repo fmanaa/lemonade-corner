@@ -125,7 +125,7 @@ export default function ProductDetail() {
               <div className="inline-flex items-center text-sm font-medium text-accent-foreground bg-accent/20 px-3 py-1.5 rounded-full mb-6">
                 <HeartHandshake className="h-4 w-4 mr-2" />
                 {stand ? (
-                  <span>{stand.charityPercent}% of this sale goes to {stand.charityName}</span>
+                  <span>Lemonade Corner donates {stand.charityPercent}% of this sale to {stand.charityName}</span>
                 ) : (
                   <span>A portion of this sale goes to charity</span>
                 )}

@@ -22,6 +22,7 @@ import type {
   AuthResponse,
   Cart,
   CategoryCount,
+  Charity,
   CreateKidBody,
   CreateOrderBody,
   CreateProductBody,
@@ -55,6 +56,81 @@ type AwaitedInput<T> = PromiseLike<T> | T;
 type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
+
+/**
+ * @summary List all available charities to support
+ */
+export const getListCharitiesUrl = () => {
+  return `/api/charities`;
+};
+
+export const listCharities = async (
+  options?: RequestInit,
+): Promise<Charity[]> => {
+  return customFetch<Charity[]>(getListCharitiesUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListCharitiesQueryKey = () => {
+  return [`/api/charities`] as const;
+};
+
+export const getListCharitiesQueryOptions = <
+  TData = Awaited<ReturnType<typeof listCharities>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listCharities>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListCharitiesQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listCharities>>> = ({
+    signal,
+  }) => listCharities({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listCharities>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListCharitiesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listCharities>>
+>;
+export type ListCharitiesQueryError = ErrorType<unknown>;
+
+/**
+ * @summary List all available charities to support
+ */
+
+export function useListCharities<
+  TData = Awaited<ReturnType<typeof listCharities>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listCharities>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListCharitiesQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
 
 /**
  * @summary Health check

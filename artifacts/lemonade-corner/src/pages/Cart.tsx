@@ -183,9 +183,9 @@ export default function Cart() {
                   <div className="bg-accent/10 border border-accent/20 rounded-xl p-4 mb-8 flex items-start gap-3">
                     <HeartHandshake className="h-5 w-5 text-accent-foreground shrink-0 mt-0.5" />
                     <div>
-                      <p className="font-medium text-accent-foreground text-sm mb-1">Charity Impact</p>
+                      <p className="font-medium text-accent-foreground text-sm mb-1">Giving Back</p>
                       <p className="text-sm text-muted-foreground">
-                        This order includes <span className="font-bold text-foreground">${cart.charityTotal.toFixed(2)}</span> in donations to various kid-chosen charities!
+                        Lemonade Corner will donate <span className="font-bold text-foreground">${cart.charityTotal.toFixed(2)}</span> to the kids' chosen charities on their behalf!
                       </p>
                     </div>
                   </div>

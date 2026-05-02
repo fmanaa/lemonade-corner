@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import { eq, desc, sql } from "drizzle-orm";
-import { db, standsTable, kidsTable, productsTable, ordersTable, activityTable } from "@workspace/db";
+import { db, standsTable, kidsTable, productsTable, ordersTable, activityTable, charitiesTable } from "@workspace/db";
 import {
   GetFeaturedResponse,
   GetMarketplaceStatsResponse,
@@ -11,17 +11,19 @@ const router: IRouter = Router();
 
 async function buildStandResponse(stand: typeof standsTable.$inferSelect) {
   const [kid] = await db.select().from(kidsTable).where(eq(kidsTable.id, stand.kidId));
+  const [charity] = await db.select().from(charitiesTable).where(eq(charitiesTable.id, stand.charityId));
   const products = await db.select().from(productsTable).where(eq(productsTable.standId, stand.id));
 
   return {
     id: stand.id,
     kidId: stand.kidId,
     kidName: kid?.name ?? "Unknown",
+    charityId: stand.charityId,
+    charityName: charity?.name ?? "Unknown Charity",
     name: stand.name,
     description: stand.description,
     bannerUrl: stand.bannerUrl ?? null,
     logoUrl: stand.logoUrl ?? null,
-    charityName: stand.charityName,
     charityPercent: parseFloat(stand.charityPercent as string),
     productCount: products.length,
     totalSales: 0,

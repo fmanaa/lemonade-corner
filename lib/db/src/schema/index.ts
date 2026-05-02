@@ -1,3 +1,4 @@
+export * from "./charities";
 export * from "./users";
 export * from "./kids";
 export * from "./stands";

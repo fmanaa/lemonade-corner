@@ -12,6 +12,8 @@ tags:
     description: Health operations
   - name: auth
     description: Authentication
+  - name: charities
+    description: Pre-defined charities
   - name: kids
     description: Kid profiles
   - name: stands
@@ -26,6 +28,22 @@ tags:
     description: Marketplace discovery
 
 paths:
+  # Charities
+  /charities:
+    get:
+      operationId: listCharities
+      tags: [charities]
+      summary: List all available charities to support
+      responses:
+        "200":
+          description: List of charities
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Charity"
+
   /healthz:
     get:
       operationId: healthCheck
@@ -725,6 +743,20 @@ components:
           type: string
           nullable: true
 
+    Charity:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+        website:
+          type: string
+          nullable: true
+      required: [id, name, description]
+
     Stand:
       type: object
       properties:
@@ -733,6 +765,10 @@ components:
         kidId:
           type: integer
         kidName:
+          type: string
+        charityId:
+          type: integer
+        charityName:
           type: string
         name:
           type: string
@@ -744,8 +780,6 @@ components:
         logoUrl:
           type: string
           nullable: true
-        charityName:
-          type: string
         charityPercent:
           type: number
         productCount:
@@ -755,7 +789,7 @@ components:
         createdAt:
           type: string
           format: date-time
-      required: [id, kidId, kidName, name, description, charityName, charityPercent, productCount, totalSales, createdAt]
+      required: [id, kidId, kidName, charityId, charityName, name, description, charityPercent, productCount, totalSales, createdAt]
 
     CreateStandBody:
       type: object
@@ -772,11 +806,11 @@ components:
         logoUrl:
           type: string
           nullable: true
-        charityName:
-          type: string
+        charityId:
+          type: integer
         charityPercent:
           type: number
-      required: [kidId, name, description, charityName, charityPercent]
+      required: [kidId, name, description, charityId, charityPercent]
 
     UpdateStandBody:
       type: object
@@ -791,8 +825,8 @@ components:
         logoUrl:
           type: string
           nullable: true
-        charityName:
-          type: string
+        charityId:
+          type: integer
         charityPercent:
           type: number
 

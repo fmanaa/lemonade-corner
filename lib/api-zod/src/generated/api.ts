@@ -8,6 +8,17 @@
 import * as zod from "zod";
 
 /**
+ * @summary List all available charities to support
+ */
+export const ListCharitiesResponseItem = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  description: zod.string(),
+  website: zod.string().nullish(),
+});
+export const ListCharitiesResponse = zod.array(ListCharitiesResponseItem);
+
+/**
  * @summary Health check
  */
 export const HealthCheckResponse = zod.object({
@@ -141,11 +152,12 @@ export const ListStandsResponseItem = zod.object({
   id: zod.number(),
   kidId: zod.number(),
   kidName: zod.string(),
+  charityId: zod.number(),
+  charityName: zod.string(),
   name: zod.string(),
   description: zod.string(),
   bannerUrl: zod.string().nullish(),
   logoUrl: zod.string().nullish(),
-  charityName: zod.string(),
   charityPercent: zod.number(),
   productCount: zod.number(),
   totalSales: zod.number(),
@@ -162,7 +174,7 @@ export const CreateStandBody = zod.object({
   description: zod.string(),
   bannerUrl: zod.string().nullish(),
   logoUrl: zod.string().nullish(),
-  charityName: zod.string(),
+  charityId: zod.number(),
   charityPercent: zod.number(),
 });
 
@@ -177,11 +189,12 @@ export const GetStandResponse = zod.object({
   id: zod.number(),
   kidId: zod.number(),
   kidName: zod.string(),
+  charityId: zod.number(),
+  charityName: zod.string(),
   name: zod.string(),
   description: zod.string(),
   bannerUrl: zod.string().nullish(),
   logoUrl: zod.string().nullish(),
-  charityName: zod.string(),
   charityPercent: zod.number(),
   productCount: zod.number(),
   totalSales: zod.number(),
@@ -200,7 +213,7 @@ export const UpdateStandBody = zod.object({
   description: zod.string().optional(),
   bannerUrl: zod.string().nullish(),
   logoUrl: zod.string().nullish(),
-  charityName: zod.string().optional(),
+  charityId: zod.number().optional(),
   charityPercent: zod.number().optional(),
 });
 
@@ -208,11 +221,12 @@ export const UpdateStandResponse = zod.object({
   id: zod.number(),
   kidId: zod.number(),
   kidName: zod.string(),
+  charityId: zod.number(),
+  charityName: zod.string(),
   name: zod.string(),
   description: zod.string(),
   bannerUrl: zod.string().nullish(),
   logoUrl: zod.string().nullish(),
-  charityName: zod.string(),
   charityPercent: zod.number(),
   productCount: zod.number(),
   totalSales: zod.number(),
@@ -536,11 +550,12 @@ export const GetFeaturedResponse = zod.object({
       id: zod.number(),
       kidId: zod.number(),
       kidName: zod.string(),
+      charityId: zod.number(),
+      charityName: zod.string(),
       name: zod.string(),
       description: zod.string(),
       bannerUrl: zod.string().nullish(),
       logoUrl: zod.string().nullish(),
-      charityName: zod.string(),
       charityPercent: zod.number(),
       productCount: zod.number(),
       totalSales: zod.number(),

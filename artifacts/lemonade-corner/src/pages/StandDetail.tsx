@@ -106,15 +106,15 @@ export default function StandDetail() {
                 <CardContent className="p-6">
                   <div className="flex items-center gap-3 mb-4 text-accent-foreground font-medium">
                     <HeartHandshake className="h-6 w-6" />
-                    <span>Supporting Charity</span>
+                    <span>Giving Back</span>
                   </div>
                   <p className="text-sm font-bold text-foreground mb-1">{stand.charityName}</p>
                   <p className="text-sm text-muted-foreground mb-4">
-                    {stand.charityPercent}% of all sales go to this cause.
+                    Lemonade Corner donates {stand.charityPercent}% of every sale to this charity on the seller's behalf.
                   </p>
                   {stats && stats.charityDonated > 0 && (
                     <div className="bg-background rounded-lg p-3 text-center border">
-                      <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider mb-1">Raised so far</p>
+                      <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider mb-1">Donated so far</p>
                       <p className="text-xl font-bold font-serif text-accent-foreground">${stats.charityDonated.toFixed(2)}</p>
                     </div>
                   )}
