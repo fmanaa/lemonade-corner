@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 
 export type SkinTone = "black" | "brown" | "tan" | "hazel" | "yellow" | "beige" | "white";
 export type EyeColor = "brown" | "hazel" | "blue" | "green" | "black";
-export type HairStyle = "curly" | "long" | "short" | "fade" | "frizzy" | "wavy" | "straight";
+export type HairStyle = "curly" | "long" | "short" | "frizzy" | "wavy" | "straight";
 export type HairColor = "black" | "brown" | "blonde" | "orange" | "red";
 export type ClothingType = "suit" | "hoodie" | "t-shirt" | "dress";
 
@@ -51,7 +51,6 @@ const EYE_OPTIONS: { key: EyeColor; hex: string; label: string }[] = [
 
 const HAIR_STYLE_OPTIONS: { key: HairStyle; label: string }[] = [
   { key: "short",    label: "Short"    },
-  { key: "fade",     label: "Fade"     },
   { key: "curly",    label: "Curly"    },
   { key: "wavy",     label: "Wavy"     },
   { key: "long",     label: "Long"     },
@@ -195,10 +194,6 @@ function buildHairFrontSvg(style: HairStyle, hairHex: string): string {
     // ── Short: temples y≈92, forehead peak y≈66 ──
     case "short":
       return cap("Q138,92 118,78 Q100,66 82,78 Q62,92 48,100");
-
-    // ── Fade: very high temple line y≈96, forehead y≈72 ──
-    case "fade":
-      return cap("Q142,96 124,84 Q100,72 76,84 Q58,96 48,100");
 
     // ── Long: same front cap + flowing side panels ──
     case "long": {
