@@ -228,13 +228,11 @@ function buildHairFrontSvg(style: HairStyle, hairHex: string): string {
     // ── Hijab: cap + ear covers + jaw strips + flower pattern (no hair/ears visible) ──
     case "hijab": {
       const hijabCap = cap("Q138,92 118,78 Q100,66 82,78 Q62,92 48,100");
-      // Cover ears, frame jaw, and cover front of neck
+      // One contiguous U-shaped piece: sides cover ears, bottom spans full width across neck
       const frame = `
         <circle cx="47"  cy="104" r="12" fill="${hairHex}"/>
         <circle cx="153" cy="104" r="12" fill="${hairHex}"/>
-        <rect x="35" y="100" width="15" height="56" rx="5" fill="${hairHex}"/>
-        <rect x="150" y="100" width="15" height="56" rx="5" fill="${hairHex}"/>
-        <rect x="80" y="148" width="40" height="26" fill="${hairHex}"/>`;
+        <path d="M35,100 L58,100 L58,148 L142,148 L142,100 L165,100 L165,175 L35,175 Z" fill="${hairHex}"/>`;
       // Small 4-petal flower helper
       const fl = (x: number, y: number, s: number) => `
         <ellipse cx="${x}" cy="${y-s}" rx="${+(s*.55).toFixed(1)}" ry="${s}" fill="white" fill-opacity=".55"/>
