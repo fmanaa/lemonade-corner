@@ -198,7 +198,7 @@ export default function ManageKids() {
           {kids.map((kid) => (
             <Card key={kid.id} className="overflow-hidden border-border/60">
               <CardHeader className="bg-muted/30 border-b flex flex-row items-center gap-4 py-4">
-                <div className="h-16 w-16 rounded-full bg-secondary text-secondary-foreground flex items-center justify-center font-bold text-2xl shrink-0 overflow-hidden border-2 border-background">
+                <div className="h-16 w-16 rounded-full bg-[#E8E8E8] text-muted-foreground flex items-center justify-center font-bold text-2xl shrink-0 overflow-hidden border-2 border-background">
                   {kid.avatarUrl ? (
                     <img src={kid.avatarUrl} alt={kid.name} className="w-full h-full object-cover" />
                   ) : (
