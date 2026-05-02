@@ -8,10 +8,7 @@ import { Button } from "@/components/ui/button";
 export default function DashboardOverview() {
   const { data: user } = useGetMe();
   const { data: kids } = useListKids();
-  const { data: stands } = useListStands({
-    query: { queryKey: ["/api/stands", "mine"] },
-    request: { url: "/api/stands?mine=true" } as any
-  });
+  const { data: stands } = useListStands({ mine: true });
   const { data: orders } = useListOrders();
 
   // Calculate stats from seller perspective (orders where user's kids are sellers)

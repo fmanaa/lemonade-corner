@@ -235,6 +235,11 @@ paths:
           in: query
           schema:
             type: integer
+        - name: mine
+          in: query
+          description: If true, return only the authenticated user's stands
+          schema:
+            type: boolean
       responses:
         "200":
           description: List of stands
@@ -363,6 +368,11 @@ paths:
           in: query
           schema:
             type: number
+        - name: mine
+          in: query
+          description: If true, return only the authenticated user's products
+          schema:
+            type: boolean
       responses:
         "200":
           description: List of products

@@ -33,7 +33,7 @@ export default function Cart() {
 
   const handleRemove = (itemId: number) => {
     removeFromCartMutation.mutate(
-      { data: { cartItemId: itemId } as any },
+      { cartItemId: itemId },
       {
         onSuccess: () => {
           queryClient.invalidateQueries({ queryKey: getGetCartQueryKey() });

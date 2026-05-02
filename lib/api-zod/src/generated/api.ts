@@ -146,6 +146,10 @@ export const DeleteKidResponse = zod.object({
 export const ListStandsQueryParams = zod.object({
   search: zod.coerce.string().optional(),
   kidId: zod.coerce.number().optional(),
+  mine: zod.coerce
+    .boolean()
+    .optional()
+    .describe("If true, return only the authenticated user's stands"),
 });
 
 export const ListStandsResponseItem = zod.object({
@@ -268,6 +272,10 @@ export const ListProductsQueryParams = zod.object({
   category: zod.coerce.string().optional(),
   standId: zod.coerce.number().optional(),
   maxPrice: zod.coerce.number().optional(),
+  mine: zod.coerce
+    .boolean()
+    .optional()
+    .describe("If true, return only the authenticated user's products"),
 });
 
 export const ListProductsResponseItem = zod.object({

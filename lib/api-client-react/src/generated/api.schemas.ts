@@ -261,6 +261,10 @@ export interface ActivityItem {
 export type ListStandsParams = {
   search?: string;
   kidId?: number;
+  /**
+   * If true, return only the authenticated user's stands
+   */
+  mine?: boolean;
 };
 
 export type ListProductsParams = {
@@ -268,4 +272,8 @@ export type ListProductsParams = {
   category?: string;
   standId?: number;
   maxPrice?: number;
+  /**
+   * If true, return only the authenticated user's products
+   */
+  mine?: boolean;
 };

@@ -45,23 +45,20 @@ export default function ManageProducts() {
   const [searchTerm, setSearchTerm] = useState("");
   const [filterStand, setFilterStand] = useState<string>(defaultStandId || "all");
 
-  const { data: stands, isLoading: isLoadingStands } = useListStands({
-    query: { queryKey: ["/api/stands", "mine"] },
-    request: { url: "/api/stands?mine=true" } as any
-  });
+  const { data: stands, isLoading: isLoadingStands } = useListStands({ mine: true });
   
-  const { data: products, isLoading: isLoadingProducts } = useListProducts({
-    query: {
-      queryKey: ["products", "manage", searchTerm, filterStand]
+  const { data: products, isLoading: isLoadingProducts } = useListProducts(
+    {
+      mine: true,
+      ...(searchTerm ? { search: searchTerm } : {}),
+      ...(filterStand && filterStand !== "all" ? { standId: parseInt(filterStand) } : {}),
     },
-    request: {
-      url: `/api/products?${new URLSearchParams({
-        mine: "true",
-        ...(searchTerm ? { search: searchTerm } : {}),
-        ...(filterStand && filterStand !== "all" ? { standId: filterStand } : {})
-      })}`
-    } as any
-  });
+    {
+      query: {
+        queryKey: ["products", "manage", searchTerm, filterStand],
+      },
+    }
+  );
   
   const createProductMutation = useCreateProduct();
   const updateProductMutation = useUpdateProduct();

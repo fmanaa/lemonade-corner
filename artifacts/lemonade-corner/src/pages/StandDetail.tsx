@@ -24,15 +24,15 @@ export default function StandDetail() {
     }
   });
 
-  const { data: products, isLoading: isLoadingProducts } = useListProducts({
-    query: {
-      enabled: !!standId,
-      queryKey: ["products", "stand", standId]
-    },
-    request: {
-      url: `/api/products?standId=${standId}`
-    } as any
-  });
+  const { data: products, isLoading: isLoadingProducts } = useListProducts(
+    { standId },
+    {
+      query: {
+        enabled: !!standId,
+        queryKey: ["products", "stand", standId],
+      },
+    }
+  );
 
   if (isLoadingStand || isLoadingProducts) {
     return (

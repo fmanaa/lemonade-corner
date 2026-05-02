@@ -15,28 +15,28 @@ export default function Browse() {
   const [category, setCategory] = useState<string | undefined>();
   const [activeTab, setActiveTab] = useState("products");
 
-  const { data: products } = useListProducts({ 
-    query: { 
-      queryKey: ["products", debouncedSearch, category], 
+  const { data: products } = useListProducts(
+    {
+      ...(debouncedSearch ? { search: debouncedSearch } : {}),
+      ...(category ? { category } : {}),
     },
-    request: {
-      url: `/api/products?${new URLSearchParams({
-        ...(debouncedSearch ? { search: debouncedSearch } : {}),
-        ...(category ? { category } : {})
-      })}`
-    } as any
-  });
+    {
+      query: {
+        queryKey: ["products", debouncedSearch, category],
+      },
+    }
+  );
 
-  const { data: stands } = useListStands({
-    query: {
-      queryKey: ["stands", debouncedSearch],
+  const { data: stands } = useListStands(
+    {
+      ...(debouncedSearch ? { search: debouncedSearch } : {}),
     },
-    request: {
-      url: `/api/stands?${new URLSearchParams({
-        ...(debouncedSearch ? { search: debouncedSearch } : {})
-      })}`
-    } as any
-  });
+    {
+      query: {
+        queryKey: ["stands", debouncedSearch],
+      },
+    }
+  );
 
   const { data: categories } = useListCategories();
 

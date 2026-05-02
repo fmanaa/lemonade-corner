@@ -67,8 +67,7 @@ router.get("/products", async (req, res): Promise<void> => {
     return;
   }
 
-  const { search, category, standId, maxPrice } = queryParams.data;
-  const mine = req.query.mine === "true";
+  const { search, category, standId, maxPrice, mine } = queryParams.data;
   const userId = req.session?.userId;
 
   if (mine && userId) {

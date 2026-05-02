@@ -61,8 +61,7 @@ router.get("/stands", async (req, res): Promise<void> => {
     return;
   }
 
-  const { search, kidId } = queryParams.data;
-  const mine = req.query.mine === "true";
+  const { search, kidId, mine } = queryParams.data;
   const userId = req.session?.userId;
 
   let query = db
