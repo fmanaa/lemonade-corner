@@ -231,20 +231,7 @@ function buildHairFrontSvg(style: HairStyle, hairHex: string): string {
       // Narrower U-shaped piece: sides cover ears, bottom spans full width across neck
       const frame = `
         <path d="M40,100 L54,100 L54,148 L146,148 L146,100 L160,100 L160,175 L40,175 Z" fill="${hj}"/>`;
-      // Small 4-petal flower helper
-      const fl = (x: number, y: number, s: number) => `
-        <ellipse cx="${x}" cy="${y-s}" rx="${+(s*.55).toFixed(1)}" ry="${s}" fill="white" fill-opacity=".55"/>
-        <ellipse cx="${x+s}" cy="${y}" rx="${s}" ry="${+(s*.55).toFixed(1)}" fill="white" fill-opacity=".55"/>
-        <ellipse cx="${x}" cy="${y+s}" rx="${+(s*.55).toFixed(1)}" ry="${s}" fill="white" fill-opacity=".55"/>
-        <ellipse cx="${x-s}" cy="${y}" rx="${s}" ry="${+(s*.55).toFixed(1)}" fill="white" fill-opacity=".55"/>
-        <circle  cx="${x}" cy="${y}" r="${+(s*.45).toFixed(1)}" fill="white" fill-opacity=".9"/>`;
-      // Flowers: on the cap (above inner hairline) and on the jaw strips
-      const flowers =
-        fl(100, 57, 5)  + fl(84, 70, 4)  + fl(116, 70, 4) +
-        fl(68,  83, 3.5)+ fl(132, 83, 3.5)+
-        fl(42, 118, 4)  + fl(158, 118, 4) +
-        fl(42, 140, 4)  + fl(158, 140, 4);
-      return hijabCap + frame + flowers;
+      return hijabCap + frame;
     }
 
     // ── Wavy: hair body is in buildHairBackSvg; only the cap needed here ──
