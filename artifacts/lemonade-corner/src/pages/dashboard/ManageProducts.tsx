@@ -45,7 +45,9 @@ export default function ManageProducts() {
   const [searchTerm, setSearchTerm] = useState("");
   const [filterStand, setFilterStand] = useState<string>(defaultStandId || "all");
 
-  const { data: stands, isLoading: isLoadingStands } = useListStands();
+  const { data: stands, isLoading: isLoadingStands } = useListStands({
+    request: { url: "/api/stands?mine=true" } as any
+  });
   
   const { data: products, isLoading: isLoadingProducts } = useListProducts({
     query: {
@@ -53,6 +55,7 @@ export default function ManageProducts() {
     },
     request: {
       url: `/api/products?${new URLSearchParams({
+        mine: "true",
         ...(searchTerm ? { search: searchTerm } : {}),
         ...(filterStand && filterStand !== "all" ? { standId: filterStand } : {})
       })}`

@@ -28,7 +28,9 @@ const standSchema = z.object({
 });
 
 export default function ManageStands() {
-  const { data: stands, isLoading: isLoadingStands } = useListStands();
+  const { data: stands, isLoading: isLoadingStands } = useListStands({
+    request: { url: "/api/stands?mine=true" } as any
+  });
   const { data: kids, isLoading: isLoadingKids } = useListKids();
   const { data: charities, isLoading: isLoadingCharities } = useListCharities();
 

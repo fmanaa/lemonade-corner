@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { eq, and, ilike, lte, sql } from "drizzle-orm";
+import { eq, and, ilike, lte, sql, inArray } from "drizzle-orm";
 import { db, productsTable, standsTable, kidsTable, activityTable } from "@workspace/db";
 import {
   CreateProductBody,
@@ -68,6 +68,30 @@ router.get("/products", async (req, res): Promise<void> => {
   }
 
   const { search, category, standId, maxPrice } = queryParams.data;
+  const mine = req.query.mine === "true";
+  const userId = req.session?.userId;
+
+  if (mine && userId) {
+    const userStands = await db
+      .select({ id: standsTable.id })
+      .from(standsTable)
+      .innerJoin(kidsTable, eq(standsTable.kidId, kidsTable.id))
+      .where(eq(kidsTable.parentId, userId));
+    const standIds = userStands.map(s => s.id);
+    if (standIds.length === 0) {
+      res.json(ListProductsResponse.parse([]));
+      return;
+    }
+    const conditions = [inArray(productsTable.standId, standIds)];
+    if (search) conditions.push(ilike(productsTable.name, `%${search}%`));
+    if (category) conditions.push(eq(productsTable.category, category));
+    if (standId) conditions.push(eq(productsTable.standId, standId));
+    if (maxPrice) conditions.push(lte(productsTable.price, String(maxPrice)));
+    const rows = await db.select().from(productsTable).where(and(...conditions)).orderBy(productsTable.createdAt);
+    const products = await Promise.all(rows.map(buildProductResponse));
+    res.json(ListProductsResponse.parse(products));
+    return;
+  }
 
   let query = db.select().from(productsTable).$dynamic();
 

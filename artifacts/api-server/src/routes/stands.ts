@@ -62,6 +62,8 @@ router.get("/stands", async (req, res): Promise<void> => {
   }
 
   const { search, kidId } = queryParams.data;
+  const mine = req.query.mine === "true";
+  const userId = req.session?.userId;
 
   let query = db
     .select()
@@ -70,6 +72,9 @@ router.get("/stands", async (req, res): Promise<void> => {
     .$dynamic();
 
   const conditions = [];
+  if (mine && userId) {
+    conditions.push(eq(kidsTable.parentId, userId));
+  }
   if (search) {
     conditions.push(ilike(standsTable.name, `%${search}%`));
   }
