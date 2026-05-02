@@ -228,7 +228,8 @@ function buildHairFrontSvg(style: HairStyle, hairHex: string): string {
     case "hijab": {
       const hj = "#F06292"; // hijab is always pink
       const hijabCap = `<path d="M48,100 A52,52 0 0,1 152,100 Q138,92 118,78 Q100,66 82,78 Q62,92 48,100 Z" fill="${hj}"/>`;
-      return hijabCap;
+      const neckCover = `<rect x="72" y="147" width="56" height="30" rx="5" fill="${hj}"/>`;
+      return hijabCap + neckCover;
     }
 
     // ── Wavy: hair body is in buildHairBackSvg; only the cap needed here ──
