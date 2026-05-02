@@ -14,12 +14,12 @@ import { z } from "zod";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
-import { AvatarPicker } from "@/components/ui/AvatarPicker";
+import { AvatarBuilder } from "@/components/ui/AvatarBuilder";
 
 const kidSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters."),
   age: z.coerce.number().min(4, "Age must be at least 4").max(18, "Age must be under 18"),
-  avatarUrl: z.string().url("Must be a valid URL").optional().or(z.literal("")),
+  avatarUrl: z.string().optional(),
 });
 
 export default function ManageKids() {
@@ -134,7 +134,7 @@ export default function ManageKids() {
                   <FormItem>
                     <FormLabel>Avatar</FormLabel>
                     <FormControl>
-                      <AvatarPicker value={field.value ?? ""} onChange={field.onChange} />
+                      <AvatarBuilder value={field.value ?? ""} onChange={field.onChange} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -176,7 +176,7 @@ export default function ManageKids() {
                 <FormItem>
                   <FormLabel>Avatar</FormLabel>
                   <FormControl>
-                    <AvatarPicker value={field.value ?? ""} onChange={field.onChange} />
+                    <AvatarBuilder value={field.value ?? ""} onChange={field.onChange} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
