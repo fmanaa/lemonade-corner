@@ -270,8 +270,8 @@ function buildAvatarSvg(cfg: AvatarConfig): string {
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 220">
 ${configComment}
-  ${buildClothingSvg(cfg.clothing)}
   ${buildHairBackSvg(cfg.hairStyle, hairHex)}
+  ${buildClothingSvg(cfg.clothing)}
   <rect x="87" y="149" width="26" height="22" rx="3" fill="${skinHex}"/>
   <circle cx="100" cy="100" r="52" fill="${skinHex}"/>
   <circle cx="47"  cy="104" r="9" fill="${skinHex}"/>
