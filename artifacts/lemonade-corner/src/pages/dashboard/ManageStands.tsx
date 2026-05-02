@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { useListStands, useListKids, useCreateStand, useUpdateStand, useDeleteStand, useListCharities } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
@@ -8,7 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
-import { Plus, Pencil, Trash2, Loader2, Store, HeartHandshake } from "lucide-react";
+import { Plus, Pencil, Trash2, Loader2, Store, HeartHandshake, Upload, X } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -17,14 +17,84 @@ import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "wouter";
 
+const imageFieldSchema = z.string().optional().refine(
+  (v) => !v || v === "" || v.startsWith("data:") || /^https?:\/\/.+/.test(v),
+  { message: "Must be a valid URL or uploaded image" }
+).or(z.literal(""));
+
+function ImagePickerField({
+  value,
+  onChange,
+  label,
+  sizeHint,
+  placeholder = "https://...",
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  label: string;
+  sizeHint: string;
+  placeholder?: string;
+}) {
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  const handleFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => onChange(reader.result as string);
+    reader.readAsDataURL(file);
+    e.target.value = "";
+  };
+
+  const isDataUrl = value?.startsWith("data:");
+
+  return (
+    <div className="space-y-1.5">
+      <div className="flex items-center justify-between">
+        <span className="text-sm font-medium leading-none">{label} <span className="text-muted-foreground font-normal">(Optional)</span></span>
+        <span className="text-[11px] text-muted-foreground">{sizeHint}</span>
+      </div>
+      {isDataUrl ? (
+        <div className="relative flex items-center gap-3 p-2 border rounded-md bg-muted/20">
+          <img src={value} alt="preview" className="h-10 w-10 object-cover rounded border shrink-0" />
+          <span className="text-xs text-muted-foreground truncate flex-1">Local image selected</span>
+          <button type="button" onClick={() => onChange("")} className="text-muted-foreground hover:text-destructive shrink-0">
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+      ) : (
+        <Input
+          placeholder={placeholder}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+        />
+      )}
+      <div className="flex items-center gap-2">
+        <div className="flex-1 border-t border-border/40" />
+        <span className="text-[11px] text-muted-foreground">or</span>
+        <div className="flex-1 border-t border-border/40" />
+      </div>
+      <button
+        type="button"
+        onClick={() => fileRef.current?.click()}
+        className="w-full flex items-center justify-center gap-2 text-xs text-muted-foreground border border-dashed rounded-md py-2 hover:bg-muted/30 transition-colors"
+      >
+        <Upload className="h-3.5 w-3.5" />
+        Upload from device
+      </button>
+      <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handleFile} />
+    </div>
+  );
+}
+
 const standSchema = z.object({
   kidId: z.coerce.number().min(1, "Please select a kid"),
   name: z.string().min(3, "Stand name must be at least 3 characters"),
   description: z.string().min(10, "Please provide a short description"),
   charityId: z.coerce.number().min(1, "Please choose a charity"),
   charityPercent: z.coerce.number().min(0).max(100),
-  bannerUrl: z.string().url("Must be a valid URL").optional().or(z.literal("")),
-  logoUrl: z.string().url("Must be a valid URL").optional().or(z.literal("")),
+  bannerUrl: imageFieldSchema,
+  logoUrl: imageFieldSchema,
 });
 
 export default function ManageStands() {
@@ -226,15 +296,27 @@ export default function ManageStands() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <FormField control={createForm.control} name="logoUrl" render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Logo Image URL (Optional)</FormLabel>
-                      <FormControl><Input placeholder="https://..." {...field} /></FormControl>
+                      <FormControl>
+                        <ImagePickerField
+                          label="Logo Image"
+                          sizeHint="Recommended: 200 × 200 px"
+                          value={field.value ?? ""}
+                          onChange={field.onChange}
+                        />
+                      </FormControl>
                       <FormMessage />
                     </FormItem>
                   )} />
                   <FormField control={createForm.control} name="bannerUrl" render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Banner Image URL (Optional)</FormLabel>
-                      <FormControl><Input placeholder="https://..." {...field} /></FormControl>
+                      <FormControl>
+                        <ImagePickerField
+                          label="Banner Image"
+                          sizeHint="Recommended: 1200 × 400 px"
+                          value={field.value ?? ""}
+                          onChange={field.onChange}
+                        />
+                      </FormControl>
                       <FormMessage />
                     </FormItem>
                   )} />
@@ -292,15 +374,27 @@ export default function ManageStands() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <FormField control={editForm.control} name="logoUrl" render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Logo Image URL (Optional)</FormLabel>
-                    <FormControl><Input {...field} /></FormControl>
+                    <FormControl>
+                      <ImagePickerField
+                        label="Logo Image"
+                        sizeHint="Recommended: 200 × 200 px"
+                        value={field.value ?? ""}
+                        onChange={field.onChange}
+                      />
+                    </FormControl>
                     <FormMessage />
                   </FormItem>
                 )} />
                 <FormField control={editForm.control} name="bannerUrl" render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Banner Image URL (Optional)</FormLabel>
-                    <FormControl><Input {...field} /></FormControl>
+                    <FormControl>
+                      <ImagePickerField
+                        label="Banner Image"
+                        sizeHint="Recommended: 1200 × 400 px"
+                        value={field.value ?? ""}
+                        onChange={field.onChange}
+                      />
+                    </FormControl>
                     <FormMessage />
                   </FormItem>
                 )} />
