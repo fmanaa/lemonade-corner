@@ -113,7 +113,7 @@ export default function Cart() {
       data: {
         shippingMethod,
         contactEmail,
-        shippingName: shippingMethod === "shipping" ? shippingName : undefined,
+        shippingName,
         shippingAddress: fullAddress,
       }
     }, {
@@ -251,17 +251,29 @@ export default function Cart() {
                   </div>
 
                   <form onSubmit={handleCheckout} className="space-y-4">
-                    {/* Email — always required */}
-                    <div className="space-y-2">
-                      <Label htmlFor="email">Email Address</Label>
-                      <Input
-                        id="email"
-                        type="email"
-                        required
-                        value={contactEmail}
-                        onChange={(e) => setContactEmail(e.target.value)}
-                        placeholder="you@example.com"
-                      />
+                    {/* Name & Email — always required */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div className="space-y-2">
+                        <Label htmlFor="name">Full Name</Label>
+                        <Input
+                          id="name"
+                          required
+                          value={shippingName}
+                          onChange={(e) => setShippingName(e.target.value)}
+                          placeholder="Jane Doe"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="email">Email Address</Label>
+                        <Input
+                          id="email"
+                          type="email"
+                          required
+                          value={contactEmail}
+                          onChange={(e) => setContactEmail(e.target.value)}
+                          placeholder="you@example.com"
+                        />
+                      </div>
                     </div>
 
                     {/* Shipping method selector */}
@@ -299,16 +311,6 @@ export default function Cart() {
                     {shippingMethod === "shipping" && (
                       <div className="space-y-3 pt-1">
                         <p className="font-semibold text-sm text-foreground">Shipping Details</p>
-                        <div className="space-y-2">
-                          <Label htmlFor="name">Full Name</Label>
-                          <Input
-                            id="name"
-                            required
-                            value={shippingName}
-                            onChange={(e) => setShippingName(e.target.value)}
-                            placeholder="Jane Doe"
-                          />
-                        </div>
                         <div className="space-y-2">
                           <Label htmlFor="country">Shipping Country</Label>
                           <Select

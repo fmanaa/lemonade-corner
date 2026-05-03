@@ -228,7 +228,7 @@ export const CreateOrderBodyShippingMethod = {
 export interface CreateOrderBody {
   shippingMethod: CreateOrderBodyShippingMethod;
   contactEmail: string;
-  shippingName?: string;
+  shippingName: string;
   shippingAddress?: string;
 }
 

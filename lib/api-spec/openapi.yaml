@@ -1074,7 +1074,7 @@ components:
           type: string
         shippingAddress:
           type: string
-      required: [shippingMethod, contactEmail]
+      required: [shippingMethod, contactEmail, shippingName]
 
     UpdateOrderStatusBody:
       type: object
