@@ -880,6 +880,11 @@ components:
         imageUrl:
           type: string
           nullable: true
+        images:
+          type: array
+          items:
+            type: string
+          nullable: true
         stock:
           type: integer
         createdAt:
@@ -904,6 +909,11 @@ components:
         imageUrl:
           type: string
           nullable: true
+        images:
+          type: array
+          items:
+            type: string
+          nullable: true
         stock:
           type: integer
       required: [standId, name, description, price, category, stock]
@@ -922,6 +932,11 @@ components:
           type: string
         imageUrl:
           type: string
+          nullable: true
+        images:
+          type: array
+          items:
+            type: string
           nullable: true
         stock:
           type: integer

@@ -4,7 +4,7 @@ import { useGetProduct, useGetStand, useAddToCart, getGetProductQueryKey, getGet
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
-import { HeartHandshake, Loader2, ArrowLeft, ShoppingCart, Minus, Plus, Check } from "lucide-react";
+import { HeartHandshake, Loader2, ArrowLeft, ShoppingCart, Minus, Plus, Check, ChevronLeft, ChevronRight } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -14,8 +14,9 @@ export default function ProductDetail() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  
+
   const [quantity, setQuantity] = useState(1);
+  const [activeImg, setActiveImg] = useState(0);
 
   const { data: product, isLoading: isLoadingProduct } = useGetProduct(productId, {
     query: {
@@ -36,12 +37,8 @@ export default function ProductDetail() {
 
   const handleAddToCart = () => {
     if (!product) return;
-    
     addToCartMutation.mutate({
-      data: {
-        productId: product.id,
-        quantity
-      }
+      data: { productId: product.id, quantity }
     }, {
       onSuccess: () => {
         toast({
@@ -70,20 +67,25 @@ export default function ProductDetail() {
         <Navbar />
         <div className="flex-1 flex flex-col items-center justify-center p-8 text-center">
           <h2 className="text-2xl font-serif font-bold mb-4">Product not found</h2>
-          <Link href="/browse">
-            <Button>Back to Marketplace</Button>
-          </Link>
+          <Link href="/browse"><Button>Back to Marketplace</Button></Link>
         </div>
       </div>
     );
   }
 
+  const images: string[] = product.images?.length
+    ? product.images
+    : product.imageUrl
+      ? [product.imageUrl]
+      : [];
+
   const isOutOfStock = product.stock <= 0;
+  const clampedActive = Math.min(activeImg, Math.max(0, images.length - 1));
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <Navbar />
-      
+
       <main className="flex-1 container max-w-screen-xl mx-auto px-4 py-8 md:py-12 md:px-8">
         <div className="mb-6">
           <Link href={`/stands/${product.standId}`}>
@@ -94,19 +96,72 @@ export default function ProductDetail() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-12 lg:gap-16">
-          {/* Product Image */}
-          <div className="aspect-square bg-muted rounded-2xl overflow-hidden relative shadow-sm border border-border/50">
-            {product.imageUrl ? (
-              <img src={product.imageUrl} alt={product.name} className="w-full h-full object-cover" />
-            ) : (
-              <div className="w-full h-full bg-secondary/10 flex items-center justify-center">
-                <span className="text-secondary/40 font-serif text-8xl">{product.name.charAt(0)}</span>
-              </div>
-            )}
-            
-            {isOutOfStock && (
-              <div className="absolute inset-0 bg-background/60 backdrop-blur-sm flex items-center justify-center">
-                <span className="bg-foreground text-background px-6 py-2 font-bold text-xl rounded-full tracking-wider uppercase">Sold Out</span>
+          {/* Image gallery */}
+          <div className="flex flex-col gap-3">
+            {/* Main image */}
+            <div className="aspect-square bg-muted rounded-2xl overflow-hidden relative shadow-sm border border-border/50">
+              {images.length > 0 ? (
+                <img
+                  src={images[clampedActive]}
+                  alt={product.name}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <div className="w-full h-full bg-secondary/10 flex items-center justify-center">
+                  <span className="text-secondary/40 font-serif text-8xl">{product.name.charAt(0)}</span>
+                </div>
+              )}
+
+              {/* Prev/next arrows when multiple images */}
+              {images.length > 1 && (
+                <>
+                  <button
+                    onClick={() => setActiveImg((clampedActive - 1 + images.length) % images.length)}
+                    className="absolute left-2 top-1/2 -translate-y-1/2 bg-background/80 hover:bg-background rounded-full p-1.5 shadow transition-colors"
+                  >
+                    <ChevronLeft className="h-5 w-5" />
+                  </button>
+                  <button
+                    onClick={() => setActiveImg((clampedActive + 1) % images.length)}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 bg-background/80 hover:bg-background rounded-full p-1.5 shadow transition-colors"
+                  >
+                    <ChevronRight className="h-5 w-5" />
+                  </button>
+                  <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5">
+                    {images.map((_, i) => (
+                      <button
+                        key={i}
+                        onClick={() => setActiveImg(i)}
+                        className={`h-1.5 rounded-full transition-all ${i === clampedActive ? "w-4 bg-primary" : "w-1.5 bg-white/60"}`}
+                      />
+                    ))}
+                  </div>
+                </>
+              )}
+
+              {isOutOfStock && (
+                <div className="absolute inset-0 bg-background/60 backdrop-blur-sm flex items-center justify-center">
+                  <span className="bg-foreground text-background px-6 py-2 font-bold text-xl rounded-full tracking-wider uppercase">Sold Out</span>
+                </div>
+              )}
+            </div>
+
+            {/* Thumbnail strip */}
+            {images.length > 1 && (
+              <div className="flex gap-2 overflow-x-auto pb-1">
+                {images.map((src, i) => (
+                  <button
+                    key={i}
+                    onClick={() => setActiveImg(i)}
+                    className={`shrink-0 h-16 w-16 rounded-lg overflow-hidden border-2 transition-all ${
+                      i === clampedActive
+                        ? "border-primary ring-1 ring-primary"
+                        : "border-border/40 hover:border-border opacity-70 hover:opacity-100"
+                    }`}
+                  >
+                    <img src={src} alt={`View ${i + 1}`} className="w-full h-full object-cover" />
+                  </button>
+                ))}
               </div>
             )}
           </div>
@@ -121,7 +176,7 @@ export default function ProductDetail() {
               <p className="text-lg text-muted-foreground mb-4">
                 Made by <Link href={`/stands/${product.standId}`} className="font-medium text-foreground hover:text-primary transition-colors hover:underline">{product.kidName}</Link> at {product.standName}
               </p>
-              
+
               <div className="inline-flex items-center text-sm font-medium text-accent-foreground bg-accent/20 px-3 py-1.5 rounded-full mb-6">
                 <HeartHandshake className="h-4 w-4 mr-2" />
                 {stand ? (
@@ -140,9 +195,9 @@ export default function ProductDetail() {
               <div className="flex items-center justify-between">
                 <span className="font-medium">Quantity</span>
                 <div className="flex items-center gap-4">
-                  <Button 
-                    variant="outline" 
-                    size="icon" 
+                  <Button
+                    variant="outline"
+                    size="icon"
                     className="h-10 w-10 rounded-full"
                     onClick={() => setQuantity(Math.max(1, quantity - 1))}
                     disabled={quantity <= 1 || isOutOfStock}
@@ -150,9 +205,9 @@ export default function ProductDetail() {
                     <Minus className="h-4 w-4" />
                   </Button>
                   <span className="font-bold text-lg w-4 text-center">{quantity}</span>
-                  <Button 
-                    variant="outline" 
-                    size="icon" 
+                  <Button
+                    variant="outline"
+                    size="icon"
                     className="h-10 w-10 rounded-full"
                     onClick={() => setQuantity(Math.min(product.stock, quantity + 1))}
                     disabled={quantity >= product.stock || isOutOfStock}
@@ -163,8 +218,8 @@ export default function ProductDetail() {
               </div>
 
               <div className="pt-4 border-t border-border flex flex-col gap-3">
-                <Button 
-                  size="lg" 
+                <Button
+                  size="lg"
                   className="w-full h-14 text-lg rounded-full shadow-md hover-elevate"
                   onClick={handleAddToCart}
                   disabled={isOutOfStock || addToCartMutation.isPending}
@@ -178,15 +233,13 @@ export default function ProductDetail() {
                   )}
                   {addToCartMutation.isSuccess ? "Added to Cart" : isOutOfStock ? "Out of Stock" : "Add to Cart"}
                 </Button>
-                <p className="text-center text-sm text-muted-foreground">
-                  {product.stock} available in stock
-                </p>
+                <p className="text-center text-sm text-muted-foreground">{product.stock} available in stock</p>
               </div>
             </div>
           </div>
         </div>
       </main>
-      
+
       <Footer />
     </div>
   );

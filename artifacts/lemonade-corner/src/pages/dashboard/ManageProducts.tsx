@@ -8,7 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
-import { Plus, Pencil, Trash2, Loader2, Package, Search, Upload, X } from "lucide-react";
+import { Plus, Pencil, Trash2, Loader2, Package, Search, Upload, X, ImagePlus } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -17,57 +17,111 @@ import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useSearch } from "wouter";
 
-function ImagePickerField({
+const MAX_IMAGES = 5;
+
+function MultiImagePicker({
   value,
   onChange,
 }: {
-  value: string;
-  onChange: (v: string) => void;
+  value: string[];
+  onChange: (v: string[]) => void;
 }) {
   const fileRef = useRef<HTMLInputElement>(null);
+  const [urlInput, setUrlInput] = useState("");
+  const [showUrlInput, setShowUrlInput] = useState(false);
+
+  const addImage = (src: string) => {
+    if (!src || value.length >= MAX_IMAGES) return;
+    onChange([...value, src]);
+    setUrlInput("");
+    setShowUrlInput(false);
+  };
+
+  const removeImage = (idx: number) => {
+    onChange(value.filter((_, i) => i !== idx));
+  };
 
   const handleFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = () => onChange(reader.result as string);
+    reader.onload = () => addImage(reader.result as string);
     reader.readAsDataURL(file);
     e.target.value = "";
   };
 
-  const isDataUrl = value?.startsWith("data:");
+  const canAdd = value.length < MAX_IMAGES;
 
   return (
-    <div className="space-y-1.5">
-      {isDataUrl ? (
-        <div className="flex items-center gap-3 p-2 border rounded-md bg-muted/20">
-          <img src={value} alt="preview" className="h-12 w-12 object-cover rounded border shrink-0" />
-          <span className="text-xs text-muted-foreground truncate flex-1">Local image selected</span>
-          <button type="button" onClick={() => onChange("")} className="text-muted-foreground hover:text-destructive shrink-0">
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-      ) : (
-        <Input
-          placeholder="https://..."
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-        />
-      )}
-      <div className="flex items-center gap-2">
-        <div className="flex-1 border-t border-border/40" />
-        <span className="text-[11px] text-muted-foreground">or</span>
-        <div className="flex-1 border-t border-border/40" />
+    <div className="space-y-3">
+      <div className="flex items-center justify-between">
+        <span className="text-xs text-muted-foreground">{value.length}/{MAX_IMAGES} images</span>
       </div>
-      <button
-        type="button"
-        onClick={() => fileRef.current?.click()}
-        className="w-full flex items-center justify-center gap-2 text-xs text-muted-foreground border border-dashed rounded-md py-2 hover:bg-muted/30 transition-colors"
-      >
-        <Upload className="h-3.5 w-3.5" />
-        Upload from device
-      </button>
-      <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handleFile} />
+
+      {/* Thumbnail grid */}
+      {value.length > 0 && (
+        <div className="grid grid-cols-5 gap-2">
+          {value.map((src, idx) => (
+            <div key={idx} className="relative aspect-square rounded-lg overflow-hidden border bg-muted group">
+              <img src={src} alt={`Image ${idx + 1}`} className="w-full h-full object-cover" />
+              <button
+                type="button"
+                onClick={() => removeImage(idx)}
+                className="absolute top-0.5 right-0.5 bg-background/80 hover:bg-destructive hover:text-white text-foreground rounded-full p-0.5 opacity-0 group-hover:opacity-100 transition-opacity"
+              >
+                <X className="h-3 w-3" />
+              </button>
+              {idx === 0 && (
+                <span className="absolute bottom-0 left-0 right-0 text-center bg-primary/70 text-white text-[9px] py-0.5">Main</span>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Add image controls */}
+      {canAdd && (
+        <div className="space-y-2">
+          {showUrlInput ? (
+            <div className="flex gap-2">
+              <Input
+                placeholder="https://..."
+                value={urlInput}
+                onChange={(e) => setUrlInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") { e.preventDefault(); addImage(urlInput); }
+                }}
+                className="text-sm h-8"
+                autoFocus
+              />
+              <Button type="button" size="sm" variant="outline" className="h-8 shrink-0" onClick={() => addImage(urlInput)}>Add</Button>
+              <Button type="button" size="sm" variant="ghost" className="h-8 shrink-0" onClick={() => { setShowUrlInput(false); setUrlInput(""); }}>
+                <X className="h-3.5 w-3.5" />
+              </Button>
+            </div>
+          ) : (
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => fileRef.current?.click()}
+                className="flex-1 flex items-center justify-center gap-2 text-xs text-muted-foreground border border-dashed rounded-md py-2 hover:bg-muted/30 transition-colors"
+              >
+                <Upload className="h-3.5 w-3.5" />
+                Upload photo
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowUrlInput(true)}
+                className="flex-1 flex items-center justify-center gap-2 text-xs text-muted-foreground border border-dashed rounded-md py-2 hover:bg-muted/30 transition-colors"
+              >
+                <ImagePlus className="h-3.5 w-3.5" />
+                Paste URL
+              </button>
+            </div>
+          )}
+          <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handleFile} />
+        </div>
+      )}
     </div>
   );
 }
@@ -79,10 +133,7 @@ const productSchema = z.object({
   price: z.coerce.number().min(0.5, "Price must be at least $0.50").max(25, "Maximum price is $25.00"),
   category: z.string().min(2, "Category is required"),
   stock: z.coerce.number().min(1, "Must have at least 1 in stock"),
-  imageUrl: z.string().optional().refine(
-    (v) => !v || v === "" || v.startsWith("data:") || /^https?:\/\/.+/.test(v),
-    { message: "Must be a valid URL or uploaded image" }
-  ).or(z.literal("")),
+  images: z.array(z.string()).max(5, "Maximum 5 images").default([]),
 });
 
 const CATEGORIES = [
@@ -99,12 +150,12 @@ export default function ManageProducts() {
   const searchString = useSearch();
   const searchParams = new URLSearchParams(searchString);
   const defaultStandId = searchParams.get("standId");
-  
+
   const [searchTerm, setSearchTerm] = useState("");
   const [filterStand, setFilterStand] = useState<string>(defaultStandId || "all");
 
   const { data: stands, isLoading: isLoadingStands } = useListStands({ mine: true });
-  
+
   const { data: products, isLoading: isLoadingProducts } = useListProducts(
     {
       mine: true,
@@ -117,36 +168,37 @@ export default function ManageProducts() {
       },
     }
   );
-  
+
   const createProductMutation = useCreateProduct();
   const updateProductMutation = useUpdateProduct();
   const deleteProductMutation = useDeleteProduct();
-  
+
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  
+
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<number | null>(null);
 
   const createForm = useForm<z.infer<typeof productSchema>>({
     resolver: zodResolver(productSchema),
-    defaultValues: { 
-      standId: defaultStandId ? parseInt(defaultStandId) : undefined, 
-      name: "", 
-      description: "", 
-      price: 5, 
+    defaultValues: {
+      standId: defaultStandId ? parseInt(defaultStandId) : undefined,
+      name: "",
+      description: "",
+      price: 5,
       category: CATEGORIES[0],
       stock: 10,
-      imageUrl: "" 
+      images: [],
     }
   });
 
   const editForm = useForm<z.infer<typeof productSchema>>({
-    resolver: zodResolver(productSchema)
+    resolver: zodResolver(productSchema),
+    defaultValues: { images: [] }
   });
 
   const onSubmitCreate = (values: z.infer<typeof productSchema>) => {
-    createProductMutation.mutate({ 
+    createProductMutation.mutate({
       data: {
         standId: values.standId,
         name: values.name,
@@ -154,8 +206,9 @@ export default function ManageProducts() {
         price: values.price,
         category: values.category,
         stock: values.stock,
-        imageUrl: values.imageUrl || null
-      } 
+        images: values.images,
+        imageUrl: values.images[0] ?? null,
+      }
     }, {
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: ["products"] });
@@ -169,7 +222,7 @@ export default function ManageProducts() {
 
   const onSubmitEdit = (values: z.infer<typeof productSchema>) => {
     if (!editingProduct) return;
-    updateProductMutation.mutate({ 
+    updateProductMutation.mutate({
       productId: editingProduct,
       data: {
         name: values.name,
@@ -177,8 +230,9 @@ export default function ManageProducts() {
         price: values.price,
         category: values.category,
         stock: values.stock,
-        imageUrl: values.imageUrl || null
-      } 
+        images: values.images,
+        imageUrl: values.images[0] ?? null,
+      }
     }, {
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: ["products"] });
@@ -206,12 +260,109 @@ export default function ManageProducts() {
       price: product.price,
       category: product.category,
       stock: product.stock,
-      imageUrl: product.imageUrl || ""
+      images: product.images?.length ? product.images : (product.imageUrl ? [product.imageUrl] : []),
     });
     setEditingProduct(product.id);
   };
 
   const hasStands = stands && stands.length > 0;
+
+  const ProductFormFields = ({ form, isPending, submitLabel }: { form: any; isPending: boolean; submitLabel: string }) => (
+    <form onSubmit={form.handleSubmit(form === createForm ? onSubmitCreate : onSubmitEdit)} className="space-y-4 pt-4">
+      {form === createForm && (
+        <FormField control={form.control} name="standId" render={({ field }) => (
+          <FormItem>
+            <FormLabel>Which Stand?</FormLabel>
+            <Select onValueChange={field.onChange} defaultValue={field.value?.toString()}>
+              <FormControl>
+                <SelectTrigger><SelectValue placeholder="Select a stand" /></SelectTrigger>
+              </FormControl>
+              <SelectContent>
+                {stands?.map(stand => (
+                  <SelectItem key={stand.id} value={stand.id.toString()}>{stand.name} ({stand.kidName})</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <FormMessage />
+          </FormItem>
+        )} />
+      )}
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <FormField control={form.control} name="name" render={({ field }) => (
+          <FormItem>
+            <FormLabel>Product Name</FormLabel>
+            <FormControl><Input placeholder="Friendship Bracelet" {...field} /></FormControl>
+            <FormMessage />
+          </FormItem>
+        )} />
+        <FormField control={form.control} name="category" render={({ field }) => (
+          <FormItem>
+            <FormLabel>Category</FormLabel>
+            <Select onValueChange={field.onChange} value={field.value}>
+              <FormControl>
+                <SelectTrigger><SelectValue placeholder="Select category" /></SelectTrigger>
+              </FormControl>
+              <SelectContent>
+                {CATEGORIES.map(cat => (
+                  <SelectItem key={cat} value={cat}>{cat}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <FormMessage />
+          </FormItem>
+        )} />
+      </div>
+
+      <FormField control={form.control} name="description" render={({ field }) => (
+        <FormItem>
+          <FormLabel>Description</FormLabel>
+          <FormControl><Textarea placeholder="Handwoven with colorful beads..." rows={3} {...field} /></FormControl>
+          <FormMessage />
+        </FormItem>
+      )} />
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 bg-primary/10 rounded-lg border border-primary/20">
+        <FormField control={form.control} name="price" render={({ field }) => (
+          <FormItem>
+            <FormLabel className="flex justify-between">
+              Price <span className="text-primary font-bold text-xs uppercase tracking-wider">MAX $25</span>
+            </FormLabel>
+            <FormControl>
+              <div className="relative">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">$</span>
+                <Input type="number" step="0.50" min="0.5" max="25" className="pl-7" {...field} />
+              </div>
+            </FormControl>
+            <FormMessage />
+          </FormItem>
+        )} />
+        <FormField control={form.control} name="stock" render={({ field }) => (
+          <FormItem>
+            <FormLabel>Quantity Available</FormLabel>
+            <FormControl><Input type="number" min="1" {...field} /></FormControl>
+            <FormMessage />
+          </FormItem>
+        )} />
+      </div>
+
+      <FormField control={form.control} name="images" render={({ field }) => (
+        <FormItem>
+          <FormLabel>Product Photos <span className="text-muted-foreground font-normal text-xs">(up to 5)</span></FormLabel>
+          <FormControl>
+            <MultiImagePicker value={field.value ?? []} onChange={field.onChange} />
+          </FormControl>
+          <FormMessage />
+        </FormItem>
+      )} />
+
+      <div className="flex justify-end pt-4">
+        <Button type="submit" disabled={isPending}>
+          {isPending ? "Saving..." : submitLabel}
+        </Button>
+      </div>
+    </form>
+  );
 
   return (
     <DashboardLayout>
@@ -220,7 +371,7 @@ export default function ManageProducts() {
           <h1 className="text-3xl font-serif font-bold text-foreground">Manage Products</h1>
           <p className="text-muted-foreground mt-1">Add items for sale. Remember: max price is $25!</p>
         </div>
-        
+
         <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
           <DialogTrigger asChild>
             <Button className="hover-elevate" disabled={!hasStands || isLoadingStands}>
@@ -232,103 +383,7 @@ export default function ManageProducts() {
               <DialogTitle className="font-serif text-2xl">Add New Product</DialogTitle>
             </DialogHeader>
             <Form {...createForm}>
-              <form onSubmit={createForm.handleSubmit(onSubmitCreate)} className="space-y-4 pt-4">
-                <FormField control={createForm.control} name="standId" render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Which Stand?</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value?.toString()}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select a stand" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {stands?.map(stand => (
-                          <SelectItem key={stand.id} value={stand.id.toString()}>{stand.name} ({stand.kidName})</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )} />
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <FormField control={createForm.control} name="name" render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Product Name</FormLabel>
-                      <FormControl><Input placeholder="Friendship Bracelet" {...field} /></FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )} />
-                  <FormField control={createForm.control} name="category" render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Category</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
-                        <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Select category" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          {CATEGORIES.map(cat => (
-                            <SelectItem key={cat} value={cat}>{cat}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
-                    </FormItem>
-                  )} />
-                </div>
-                
-                <FormField control={createForm.control} name="description" render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Description</FormLabel>
-                    <FormControl><Textarea placeholder="Handwoven with colorful beads..." rows={3} {...field} /></FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )} />
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 bg-primary/10 rounded-lg border border-primary/20">
-                  <FormField control={createForm.control} name="price" render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="flex justify-between">
-                        Price 
-                        <span className="text-primary font-bold text-xs uppercase tracking-wider">MAX $25</span>
-                      </FormLabel>
-                      <FormControl>
-                        <div className="relative">
-                          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">$</span>
-                          <Input type="number" step="0.50" min="0.5" max="25" className="pl-7" {...field} />
-                        </div>
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )} />
-                  <FormField control={createForm.control} name="stock" render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Quantity Available</FormLabel>
-                      <FormControl><Input type="number" min="1" {...field} /></FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )} />
-                </div>
-
-                <FormField control={createForm.control} name="imageUrl" render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Product Image (Optional)</FormLabel>
-                    <FormControl>
-                      <ImagePickerField value={field.value ?? ""} onChange={field.onChange} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )} />
-
-                <div className="flex justify-end pt-4">
-                  <Button type="submit" disabled={createProductMutation.isPending}>
-                    {createProductMutation.isPending ? "Adding..." : "Add Product"}
-                  </Button>
-                </div>
-              </form>
+              <ProductFormFields form={createForm} isPending={createProductMutation.isPending} submitLabel="Add Product" />
             </Form>
           </DialogContent>
         </Dialog>
@@ -350,8 +405,8 @@ export default function ManageProducts() {
       <div className="flex flex-col sm:flex-row gap-4 mb-6">
         <div className="relative flex-1 max-w-sm">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input 
-            placeholder="Search products..." 
+          <Input
+            placeholder="Search products..."
             className="pl-9 bg-white"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
@@ -377,84 +432,7 @@ export default function ManageProducts() {
             <DialogTitle className="font-serif text-2xl">Edit Product</DialogTitle>
           </DialogHeader>
           <Form {...editForm}>
-            <form onSubmit={editForm.handleSubmit(onSubmitEdit)} className="space-y-4 pt-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <FormField control={editForm.control} name="name" render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Product Name</FormLabel>
-                    <FormControl><Input {...field} /></FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )} />
-                <FormField control={editForm.control} name="category" render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Category</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select category" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {CATEGORIES.map(cat => (
-                          <SelectItem key={cat} value={cat}>{cat}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )} />
-              </div>
-              
-              <FormField control={editForm.control} name="description" render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Description</FormLabel>
-                  <FormControl><Textarea rows={3} {...field} /></FormControl>
-                  <FormMessage />
-                </FormItem>
-              )} />
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 bg-primary/10 rounded-lg border border-primary/20">
-                <FormField control={editForm.control} name="price" render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="flex justify-between">
-                      Price 
-                      <span className="text-primary font-bold text-xs uppercase tracking-wider">MAX $25</span>
-                    </FormLabel>
-                    <FormControl>
-                      <div className="relative">
-                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">$</span>
-                        <Input type="number" step="0.50" min="0.5" max="25" className="pl-7" {...field} />
-                      </div>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )} />
-                <FormField control={editForm.control} name="stock" render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Quantity Available</FormLabel>
-                    <FormControl><Input type="number" min="0" {...field} /></FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )} />
-              </div>
-
-              <FormField control={editForm.control} name="imageUrl" render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Product Image (Optional)</FormLabel>
-                  <FormControl>
-                    <ImagePickerField value={field.value ?? ""} onChange={field.onChange} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )} />
-
-              <div className="flex justify-end pt-4">
-                <Button type="submit" disabled={updateProductMutation.isPending}>
-                  {updateProductMutation.isPending ? "Saving..." : "Save Changes"}
-                </Button>
-              </div>
-            </form>
+            <ProductFormFields form={editForm} isPending={updateProductMutation.isPending} submitLabel="Save Changes" />
           </Form>
         </DialogContent>
       </Dialog>
@@ -467,11 +445,16 @@ export default function ManageProducts() {
             <Card key={product.id} className="overflow-hidden border-border/60 flex flex-row">
               <div className="w-32 bg-muted shrink-0 relative border-r">
                 {product.imageUrl ? (
-                   <img src={product.imageUrl} alt={product.name} className="w-full h-full object-cover" />
+                  <img src={product.imageUrl} alt={product.name} className="w-full h-full object-cover" />
                 ) : (
-                   <div className="w-full h-full bg-secondary/10 flex items-center justify-center">
-                      <span className="text-secondary/40 font-serif text-3xl">{product.name.charAt(0)}</span>
-                   </div>
+                  <div className="w-full h-full bg-secondary/10 flex items-center justify-center">
+                    <span className="text-secondary/40 font-serif text-3xl">{product.name.charAt(0)}</span>
+                  </div>
+                )}
+                {(product.images?.length ?? 0) > 1 && (
+                  <span className="absolute bottom-1 right-1 bg-black/60 text-white text-[10px] px-1.5 py-0.5 rounded-full">
+                    +{(product.images?.length ?? 1) - 1}
+                  </span>
                 )}
                 {product.stock <= 0 && (
                   <div className="absolute inset-0 bg-background/80 flex items-center justify-center">
@@ -486,11 +469,9 @@ export default function ManageProducts() {
                 </div>
                 <p className="text-xs text-muted-foreground mb-2 line-clamp-1">{product.standName}</p>
                 <p className="text-xs text-foreground/80 mb-3 flex-1 line-clamp-2">{product.description}</p>
-                
+
                 <div className="flex justify-between items-end mt-auto">
-                  <span className="text-xs font-medium text-muted-foreground">
-                    Stock: {product.stock}
-                  </span>
+                  <span className="text-xs font-medium text-muted-foreground">Stock: {product.stock}</span>
                   <div className="flex gap-1">
                     <Button variant="outline" size="icon" className="h-7 w-7" onClick={() => openEditModal(product)}>
                       <Pencil className="h-3 w-3" />
@@ -510,7 +491,7 @@ export default function ManageProducts() {
                         </AlertDialogHeader>
                         <AlertDialogFooter>
                           <AlertDialogCancel>Cancel</AlertDialogCancel>
-                          <AlertDialogAction 
+                          <AlertDialogAction
                             onClick={() => handleDelete(product.id)}
                             className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                           >
@@ -531,14 +512,14 @@ export default function ManageProducts() {
             <Package className="h-16 w-16 text-muted-foreground/40 mb-4" />
             <h3 className="text-xl font-serif font-bold mb-2">No products found</h3>
             <p className="text-muted-foreground mb-6 max-w-md">
-              {searchTerm || (filterStand && filterStand !== "all") 
-                ? "Try adjusting your filters." 
+              {searchTerm || (filterStand && filterStand !== "all")
+                ? "Try adjusting your filters."
                 : "Help your kid list their first creation!"}
             </p>
             {hasStands && (
-               <Button onClick={() => setIsCreateOpen(true)} className="hover-elevate">
-                 <Plus className="mr-2 h-4 w-4" /> Add Product
-               </Button>
+              <Button onClick={() => setIsCreateOpen(true)} className="hover-elevate">
+                <Plus className="mr-2 h-4 w-4" /> Add Product
+              </Button>
             )}
           </CardContent>
         </Card>

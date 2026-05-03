@@ -26,6 +26,7 @@ const router: IRouter = Router();
 async function buildProductResponse(product: typeof productsTable.$inferSelect) {
   const [stand] = await db.select().from(standsTable).where(eq(standsTable.id, product.standId));
   const [kid] = stand ? await db.select().from(kidsTable).where(eq(kidsTable.id, stand.kidId)) : [null];
+  const images: string[] = Array.isArray(product.images) ? product.images : [];
 
   return {
     id: product.id,
@@ -36,7 +37,8 @@ async function buildProductResponse(product: typeof productsTable.$inferSelect) 
     description: product.description,
     price: parseFloat(product.price as string),
     category: product.category,
-    imageUrl: product.imageUrl ?? null,
+    imageUrl: images[0] ?? product.imageUrl ?? null,
+    images,
     stock: product.stock,
     createdAt: product.createdAt,
   };
@@ -97,19 +99,23 @@ router.get("/products", async (req, res): Promise<void> => {
 
   const rows = await query.orderBy(productsTable.createdAt);
 
-  const products = rows.map(r => ({
-    id: r.product.id,
-    standId: r.product.standId,
-    standName: r.standName,
-    kidName: r.kidName,
-    name: r.product.name,
-    description: r.product.description,
-    price: parseFloat(r.product.price as string),
-    category: r.product.category,
-    imageUrl: r.product.imageUrl ?? null,
-    stock: r.product.stock,
-    createdAt: r.product.createdAt,
-  }));
+  const products = rows.map(r => {
+    const images: string[] = Array.isArray(r.product.images) ? r.product.images : [];
+    return {
+      id: r.product.id,
+      standId: r.product.standId,
+      standName: r.standName,
+      kidName: r.kidName,
+      name: r.product.name,
+      description: r.product.description,
+      price: parseFloat(r.product.price as string),
+      category: r.product.category,
+      imageUrl: images[0] ?? r.product.imageUrl ?? null,
+      images,
+      stock: r.product.stock,
+      createdAt: r.product.createdAt,
+    };
+  });
 
   res.json(ListProductsResponse.parse(products));
 });
@@ -152,6 +158,7 @@ router.post("/products", async (req, res): Promise<void> => {
     return;
   }
 
+  const images = (parsed.data.images ?? []).slice(0, 5);
   const [product] = await db
     .insert(productsTable)
     .values({
@@ -160,7 +167,8 @@ router.post("/products", async (req, res): Promise<void> => {
       description: parsed.data.description,
       price: String(parsed.data.price),
       category: parsed.data.category,
-      imageUrl: parsed.data.imageUrl ?? null,
+      imageUrl: images[0] ?? parsed.data.imageUrl ?? null,
+      images,
       stock: parsed.data.stock,
     })
     .returning();
@@ -246,7 +254,13 @@ router.patch("/products/:productId", async (req, res): Promise<void> => {
   if (parsed.data.description) updateData.description = parsed.data.description;
   if (parsed.data.price !== undefined) updateData.price = String(parsed.data.price);
   if (parsed.data.category) updateData.category = parsed.data.category;
-  if (parsed.data.imageUrl !== undefined) updateData.imageUrl = parsed.data.imageUrl ?? null;
+  if (parsed.data.images !== undefined) {
+    const images = (parsed.data.images ?? []).slice(0, 5);
+    updateData.images = images;
+    updateData.imageUrl = images[0] ?? null;
+  } else if (parsed.data.imageUrl !== undefined) {
+    updateData.imageUrl = parsed.data.imageUrl ?? null;
+  }
   if (parsed.data.stock !== undefined) updateData.stock = parsed.data.stock;
 
   const [updated] = await db

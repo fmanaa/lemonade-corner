@@ -122,6 +122,7 @@ export interface Product {
   price: number;
   category: string;
   imageUrl?: string | null;
+  images?: string[] | null;
   stock: number;
   createdAt: string;
 }
@@ -134,6 +135,7 @@ export interface CreateProductBody {
   price: number;
   category: string;
   imageUrl?: string | null;
+  images?: string[] | null;
   stock: number;
 }
 
@@ -144,6 +146,7 @@ export interface UpdateProductBody {
   price?: number;
   category?: string;
   imageUrl?: string | null;
+  images?: string[] | null;
   stock?: number;
 }
 

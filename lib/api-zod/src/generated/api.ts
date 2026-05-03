@@ -288,6 +288,7 @@ export const ListProductsResponseItem = zod.object({
   price: zod.number(),
   category: zod.string(),
   imageUrl: zod.string().nullish(),
+  images: zod.array(zod.string()).nullish(),
   stock: zod.number(),
   createdAt: zod.coerce.date(),
 });
@@ -305,6 +306,7 @@ export const CreateProductBody = zod.object({
   price: zod.number().max(createProductBodyPriceMax),
   category: zod.string(),
   imageUrl: zod.string().nullish(),
+  images: zod.array(zod.string()).nullish(),
   stock: zod.number(),
 });
 
@@ -325,6 +327,7 @@ export const GetProductResponse = zod.object({
   price: zod.number(),
   category: zod.string(),
   imageUrl: zod.string().nullish(),
+  images: zod.array(zod.string()).nullish(),
   stock: zod.number(),
   createdAt: zod.coerce.date(),
 });
@@ -344,6 +347,7 @@ export const UpdateProductBody = zod.object({
   price: zod.number().max(updateProductBodyPriceMax).optional(),
   category: zod.string().optional(),
   imageUrl: zod.string().nullish(),
+  images: zod.array(zod.string()).nullish(),
   stock: zod.number().optional(),
 });
 
@@ -357,6 +361,7 @@ export const UpdateProductResponse = zod.object({
   price: zod.number(),
   category: zod.string(),
   imageUrl: zod.string().nullish(),
+  images: zod.array(zod.string()).nullish(),
   stock: zod.number(),
   createdAt: zod.coerce.date(),
 });
@@ -582,6 +587,7 @@ export const GetFeaturedResponse = zod.object({
       price: zod.number(),
       category: zod.string(),
       imageUrl: zod.string().nullish(),
+      images: zod.array(zod.string()).nullish(),
       stock: zod.number(),
       createdAt: zod.coerce.date(),
     }),
