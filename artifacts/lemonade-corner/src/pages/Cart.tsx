@@ -70,6 +70,10 @@ export default function Cart() {
   const [shippingCountry, setShippingCountry] = useState<"CA" | "US">("CA");
   const [shippingProvinceState, setShippingProvinceState] = useState("");
   const [shippingStreet, setShippingStreet] = useState("");
+  const [shippingStreet2, setShippingStreet2] = useState("");
+  const [shippingCity, setShippingCity] = useState("");
+  const [shippingPostalCode, setShippingPostalCode] = useState("");
+  const [shippingPhone, setShippingPhone] = useState("");
 
   const regionOptions = shippingCountry === "CA" ? CANADIAN_PROVINCES : US_STATES;
   const regionLabel = shippingCountry === "CA" ? "Province" : "State";
@@ -105,8 +109,12 @@ export default function Cart() {
 
     const regionName = regionOptions.find(r => r.code === shippingProvinceState)?.name ?? shippingProvinceState;
     const countryName = shippingCountry === "CA" ? "Canada" : "United States";
+    const street = shippingStreet2.trim()
+      ? `${shippingStreet}, ${shippingStreet2}`
+      : shippingStreet;
+    const phoneLine = shippingPhone.trim() ? ` (Phone: ${shippingPhone})` : "";
     const fullAddress = shippingMethod === "shipping"
-      ? `${shippingStreet}, ${regionName}, ${countryName}`
+      ? `${street}, ${shippingCity}, ${regionName} ${shippingPostalCode}, ${countryName}${phoneLine}`
       : undefined;
 
     createOrderMutation.mutate({
@@ -310,51 +318,110 @@ export default function Cart() {
                     {/* Shipping fields — only shown when shipping is selected */}
                     {shippingMethod === "shipping" && (
                       <div className="space-y-3 pt-1">
-                        <p className="font-semibold text-sm text-foreground">Shipping Details</p>
+                        <p className="font-semibold text-sm text-foreground">Shipping Address</p>
+
                         <div className="space-y-2">
-                          <Label htmlFor="country">Shipping Country</Label>
-                          <Select
-                            value={shippingCountry}
-                            onValueChange={(v) => {
-                              setShippingCountry(v as "CA" | "US");
-                              setShippingProvinceState("");
-                            }}
-                          >
-                            <SelectTrigger id="country">
-                              <SelectValue placeholder="Select country" />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="CA">Canada</SelectItem>
-                              <SelectItem value="US">United States</SelectItem>
-                            </SelectContent>
-                          </Select>
-                        </div>
-                        <div className="space-y-2">
-                          <Label htmlFor="region">Shipping {regionLabel}</Label>
-                          <Select
-                            value={shippingProvinceState}
-                            onValueChange={setShippingProvinceState}
-                            required
-                          >
-                            <SelectTrigger id="region">
-                              <SelectValue placeholder={`Select ${regionLabel}`} />
-                            </SelectTrigger>
-                            <SelectContent className="max-h-60 overflow-y-auto">
-                              {regionOptions.map(r => (
-                                <SelectItem key={r.code} value={r.code}>{r.name}</SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                        </div>
-                        <div className="space-y-2">
-                          <Label htmlFor="street">Full Shipping Address</Label>
+                          <Label htmlFor="street">Street Address</Label>
                           <Input
                             id="street"
                             required
                             value={shippingStreet}
                             onChange={(e) => setShippingStreet(e.target.value)}
-                            placeholder="123 Main St, City, Postal Code"
+                            placeholder="123 Main St"
+                            autoComplete="address-line1"
                           />
+                        </div>
+
+                        <div className="space-y-2">
+                          <Label htmlFor="street2">
+                            Apt, Suite, Unit <span className="text-muted-foreground font-normal">(optional)</span>
+                          </Label>
+                          <Input
+                            id="street2"
+                            value={shippingStreet2}
+                            onChange={(e) => setShippingStreet2(e.target.value)}
+                            placeholder="Apt 4B"
+                            autoComplete="address-line2"
+                          />
+                        </div>
+
+                        <div className="space-y-2">
+                          <Label htmlFor="city">City</Label>
+                          <Input
+                            id="city"
+                            required
+                            value={shippingCity}
+                            onChange={(e) => setShippingCity(e.target.value)}
+                            placeholder="Toronto"
+                            autoComplete="address-level2"
+                          />
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          <div className="space-y-2">
+                            <Label htmlFor="country">Country</Label>
+                            <Select
+                              value={shippingCountry}
+                              onValueChange={(v) => {
+                                setShippingCountry(v as "CA" | "US");
+                                setShippingProvinceState("");
+                              }}
+                            >
+                              <SelectTrigger id="country">
+                                <SelectValue placeholder="Select country" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="CA">Canada</SelectItem>
+                                <SelectItem value="US">United States</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+                          <div className="space-y-2">
+                            <Label htmlFor="region">{regionLabel}</Label>
+                            <Select
+                              value={shippingProvinceState}
+                              onValueChange={setShippingProvinceState}
+                              required
+                            >
+                              <SelectTrigger id="region">
+                                <SelectValue placeholder={`Select ${regionLabel}`} />
+                              </SelectTrigger>
+                              <SelectContent className="max-h-60 overflow-y-auto">
+                                {regionOptions.map(r => (
+                                  <SelectItem key={r.code} value={r.code}>{r.name}</SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          <div className="space-y-2">
+                            <Label htmlFor="postal">
+                              {shippingCountry === "CA" ? "Postal Code" : "ZIP Code"}
+                            </Label>
+                            <Input
+                              id="postal"
+                              required
+                              value={shippingPostalCode}
+                              onChange={(e) => setShippingPostalCode(e.target.value)}
+                              placeholder={shippingCountry === "CA" ? "M5V 3A8" : "10001"}
+                              autoComplete="postal-code"
+                            />
+                          </div>
+                          <div className="space-y-2">
+                            <Label htmlFor="phone">
+                              Phone <span className="text-muted-foreground font-normal">(optional)</span>
+                            </Label>
+                            <Input
+                              id="phone"
+                              type="tel"
+                              value={shippingPhone}
+                              onChange={(e) => setShippingPhone(e.target.value)}
+                              placeholder="(555) 123-4567"
+                              autoComplete="tel"
+                            />
+                          </div>
                         </div>
                       </div>
                     )}
