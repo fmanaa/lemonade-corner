@@ -13,6 +13,8 @@ export const ordersTable = pgTable("orders", {
   shippingName: text("shipping_name"),
   shippingAddress: text("shipping_address"),
   contactEmail: text("contact_email"),
+  stripeSessionId: text("stripe_session_id"),
+  paymentStatus: text("payment_status").notNull().default("unpaid"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

@@ -297,6 +297,11 @@ export interface CreateOrderBody {
   shippingAddress?: string;
 }
 
+export interface CheckoutSession {
+  orderId: number;
+  checkoutUrl: string;
+}
+
 export type UpdateOrderStatusBodyStatus =
   (typeof UpdateOrderStatusBodyStatus)[keyof typeof UpdateOrderStatusBodyStatus];
 

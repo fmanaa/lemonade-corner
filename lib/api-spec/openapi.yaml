@@ -553,11 +553,11 @@ paths:
               $ref: "#/components/schemas/CreateOrderBody"
       responses:
         "201":
-          description: Order placed
+          description: Order created, returns Stripe Checkout URL
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Order"
+                $ref: "#/components/schemas/CheckoutSession"
 
   /orders/{orderId}:
     get:
@@ -1161,6 +1161,15 @@ components:
         shippingAddress:
           type: string
       required: [shippingMethod, contactEmail, shippingName]
+
+    CheckoutSession:
+      type: object
+      properties:
+        orderId:
+          type: integer
+        checkoutUrl:
+          type: string
+      required: [orderId, checkoutUrl]
 
     UpdateOrderStatusBody:
       type: object

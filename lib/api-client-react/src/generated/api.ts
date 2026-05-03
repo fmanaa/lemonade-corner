@@ -23,6 +23,7 @@ import type {
   Cart,
   CategoryCount,
   Charity,
+  CheckoutSession,
   CreateKidBody,
   CreateOrderBody,
   CreateProductBody,
@@ -2274,8 +2275,8 @@ export const getCreateOrderUrl = () => {
 export const createOrder = async (
   createOrderBody: CreateOrderBody,
   options?: RequestInit,
-): Promise<Order> => {
-  return customFetch<Order>(getCreateOrderUrl(), {
+): Promise<CheckoutSession> => {
+  return customFetch<CheckoutSession>(getCreateOrderUrl(), {
     ...options,
     method: "POST",
     headers: { "Content-Type": "application/json", ...options?.headers },

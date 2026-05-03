@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import { eq } from "drizzle-orm";
-import { db, ordersTable, orderItemsTable, cartItemsTable, productsTable, standsTable, kidsTable, activityTable } from "@workspace/db";
+import { db, ordersTable, orderItemsTable, cartItemsTable, productsTable, standsTable, kidsTable } from "@workspace/db";
 import {
   CreateOrderBody,
   UpdateOrderStatusBody,
@@ -10,6 +10,7 @@ import {
   UpdateOrderStatusResponse,
   ListOrdersResponse,
 } from "@workspace/api-zod";
+import { getUncachableStripeClient } from "../stripeClient";
 
 declare module "express-session" {
   interface SessionData {
@@ -146,6 +147,7 @@ router.post("/orders", async (req, res): Promise<void> => {
     .values({
       buyerId: userId,
       status: "pending",
+      paymentStatus: "unpaid",
       total: String(total),
       charityDonation: String(charityDonation),
       shippingMethod: parsed.data.shippingMethod,
@@ -170,21 +172,56 @@ router.post("/orders", async (req, res): Promise<void> => {
     ),
   );
 
-  for (const item of enrichedItems) {
-    if (item.kidRef && item.standRef) {
-      await db.insert(activityTable).values({
-        type: "sale",
-        message: `${item.kidName} sold ${item.productName} from ${item.standName}`,
-        kidName: item.kidName,
-        standName: item.standName,
-        amount: String(parseFloat(item.price) * item.quantity),
-      });
-    }
+  // Create Stripe Checkout Session
+  let checkoutUrl: string;
+  try {
+    const stripe = await getUncachableStripeClient();
+    const origin =
+      (process.env.REPLIT_DOMAINS ? `https://${process.env.REPLIT_DOMAINS.split(",")[0]}` : null) ??
+      `${req.protocol}://${req.get("host")}`;
+
+    const session = await stripe.checkout.sessions.create({
+      mode: "payment",
+      payment_method_types: ["card"],
+      customer_email: parsed.data.contactEmail,
+      line_items: enrichedItems.map(item => ({
+        price_data: {
+          currency: "usd",
+          product_data: {
+            name: `${item.productName} — ${item.standName}`,
+            description: item.personalizationRequest
+              ? `Personalization: ${item.personalizationRequest}`
+              : `Handmade by ${item.kidName}`,
+          },
+          unit_amount: Math.round(parseFloat(item.price) * 100),
+        },
+        quantity: item.quantity,
+      })),
+      metadata: {
+        orderId: String(order.id),
+        userId: String(userId),
+      },
+      success_url: `${origin}/orders?paid=${order.id}`,
+      cancel_url: `${origin}/cart?cancelled=${order.id}`,
+    });
+
+    if (!session.url) throw new Error("Stripe did not return a checkout URL");
+    checkoutUrl = session.url;
+
+    await db
+      .update(ordersTable)
+      .set({ stripeSessionId: session.id })
+      .where(eq(ordersTable.id, order.id));
+  } catch (err: any) {
+    req.log.error({ err: err?.message }, "Failed to create Stripe checkout session");
+    // Clean up: remove the unpaid order so user isn't left with phantom pending orders
+    await db.delete(orderItemsTable).where(eq(orderItemsTable.orderId, order.id));
+    await db.delete(ordersTable).where(eq(ordersTable.id, order.id));
+    res.status(500).json({ error: "Could not start payment. Please try again." });
+    return;
   }
 
-  await db.delete(cartItemsTable).where(eq(cartItemsTable.userId, userId));
-
-  res.status(201).json(GetOrderResponse.parse(await buildOrderResponse(order)));
+  res.status(201).json({ orderId: order.id, checkoutUrl });
 });
 
 router.get("/orders/:orderId", async (req, res): Promise<void> => {

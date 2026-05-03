@@ -146,17 +146,20 @@ export default function Cart() {
         shippingAddress: fullAddress,
       }
     }, {
-      onSuccess: () => {
-        queryClient.invalidateQueries({ queryKey: getGetCartQueryKey() });
-        toast({
-          title: "Order placed successfully!",
-          description: "Thank you for supporting these young makers.",
-        });
-        setLocation("/orders");
+      onSuccess: (resp: any) => {
+        if (resp?.checkoutUrl) {
+          window.location.href = resp.checkoutUrl;
+        } else {
+          toast({
+            title: "Couldn't start checkout",
+            description: "No payment URL was returned. Please try again.",
+            variant: "destructive",
+          });
+        }
       },
       onError: (err: any) => {
         toast({
-          title: "Failed to place order",
+          title: "Failed to start checkout",
           description: err.message || "Please try again.",
           variant: "destructive"
         });
@@ -507,7 +510,7 @@ export default function Cart() {
                         disabled={createOrderMutation.isPending}
                       >
                         {createOrderMutation.isPending ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : null}
-                        Complete Order <ArrowRight className="ml-2 h-5 w-5" />
+                        Next Step <ArrowRight className="ml-2 h-5 w-5" />
                       </Button>
                     ) : (
                       <div className="space-y-3">

@@ -60,6 +60,13 @@ router.get("/marketplace/featured", async (_req, res): Promise<void> => {
     bannerUrl: r.stand.bannerUrl ?? null,
     logoUrl: r.stand.logoUrl ?? null,
     charityPercent: parseFloat(r.stand.charityPercent as string),
+    pickupEnabled: (r.stand as any).pickupEnabled ?? false,
+    pickupCountry: (r.stand as any).pickupCountry ?? null,
+    pickupRegion: (r.stand as any).pickupRegion ?? null,
+    pickupCity: (r.stand as any).pickupCity ?? null,
+    pickupStreet: (r.stand as any).pickupStreet ?? null,
+    pickupPostalCode: (r.stand as any).pickupPostalCode ?? null,
+    pickupNotes: (r.stand as any).pickupNotes ?? null,
     productCount: productCountMap.get(r.stand.id) ?? 0,
     totalSales: 0,
     createdAt: r.stand.createdAt,
@@ -76,6 +83,8 @@ router.get("/marketplace/featured", async (_req, res): Promise<void> => {
     category: r.product.category,
     imageUrl: r.product.imageUrl ?? null,
     stock: r.product.stock,
+    personalizationEnabled: (r.product as any).personalizationEnabled ?? false,
+    personalizationPrompt: (r.product as any).personalizationPrompt ?? null,
     createdAt: r.product.createdAt,
   }));
 
