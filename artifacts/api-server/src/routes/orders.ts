@@ -186,7 +186,7 @@ router.post("/orders", async (req, res): Promise<void> => {
       customer_email: parsed.data.contactEmail,
       line_items: enrichedItems.map(item => ({
         price_data: {
-          currency: "usd",
+          currency: "cad",
           product_data: {
             name: `${item.productName} — ${item.standName}`,
             description: item.personalizationRequest

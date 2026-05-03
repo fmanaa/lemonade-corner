@@ -57,7 +57,7 @@ export class WebhookHandlers {
     const expectedCents = Math.round(parseFloat(order.total as string) * 100);
     const paidCents = (session.amount_total as number | null) ?? 0;
     const currency = (session.currency as string | null)?.toLowerCase() ?? "";
-    if (currency !== "usd" || paidCents !== expectedCents) {
+    if (currency !== "cad" || paidCents !== expectedCents) {
       logger.error(
         { sessionId, expectedCents, paidCents, currency, orderId: order.id },
         "Stripe session amount/currency mismatch — refusing to mark paid",
