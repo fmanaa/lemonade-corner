@@ -1040,6 +1040,8 @@ components:
         productImageUrl:
           type: string
           nullable: true
+        standId:
+          type: integer
         standName:
           type: string
         kidName:
@@ -1051,7 +1053,28 @@ components:
         personalizationRequest:
           type: string
           nullable: true
-      required: [id, productId, productName, standName, kidName, price, quantity]
+        pickupEnabled:
+          type: boolean
+        pickupStreet:
+          type: string
+          nullable: true
+        pickupCity:
+          type: string
+          nullable: true
+        pickupRegion:
+          type: string
+          nullable: true
+        pickupCountry:
+          type: string
+          nullable: true
+          enum: [CA, US, null]
+        pickupPostalCode:
+          type: string
+          nullable: true
+        pickupNotes:
+          type: string
+          nullable: true
+      required: [id, productId, productName, standId, standName, kidName, price, quantity, pickupEnabled]
 
     Cart:
       type: object

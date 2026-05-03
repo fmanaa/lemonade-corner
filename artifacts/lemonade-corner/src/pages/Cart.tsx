@@ -10,7 +10,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
-import { Trash2, HeartHandshake, ArrowRight, Store, ShoppingCart, Loader2, MapPin, Truck } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Trash2, HeartHandshake, ArrowRight, Store, ShoppingCart, Loader2, MapPin, Truck, AlertCircle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -64,7 +65,8 @@ export default function Cart() {
   const queryClient = useQueryClient();
   const { data: user } = useGetMe();
 
-  const [shippingMethod, setShippingMethod] = useState<"pickup" | "shipping">("pickup");
+  const [shippingMethod, setShippingMethod] = useState<"pickup" | "shipping">("shipping");
+  const [pickupConfirmed, setPickupConfirmed] = useState(false);
   const [contactEmail, setContactEmail] = useState("");
   const [shippingName, setShippingName] = useState("");
   const [shippingCountry, setShippingCountry] = useState<"CA" | "US">("CA");
@@ -106,6 +108,25 @@ export default function Cart() {
     }
 
     if (!cart || cart.items.length === 0) return;
+
+    if (shippingMethod === "pickup") {
+      if (!allStandsAllowPickup) {
+        toast({
+          title: "Pickup not available",
+          description: "One or more stands in your cart don't offer local pickup.",
+          variant: "destructive",
+        });
+        return;
+      }
+      if (!pickupConfirmed) {
+        toast({
+          title: "Please confirm pickup",
+          description: "You must confirm you can pick up from the listed address(es).",
+          variant: "destructive",
+        });
+        return;
+      }
+    }
 
     const regionName = regionOptions.find(r => r.code === shippingProvinceState)?.name ?? shippingProvinceState;
     const countryName = shippingCountry === "CA" ? "Canada" : "United States";
@@ -151,6 +172,11 @@ export default function Cart() {
     acc[item.standName].push(item);
     return acc;
   }, {} as Record<string, typeof cart.items>) || {};
+
+  const uniqueStands = cart?.items
+    ? Array.from(new Map(cart.items.map(i => [i.standId, i])).values())
+    : [];
+  const allStandsAllowPickup = uniqueStands.length > 0 && uniqueStands.every(s => s.pickupEnabled);
 
   if (isLoadingCart) {
     return (
@@ -290,9 +316,13 @@ export default function Cart() {
                       <div className="grid grid-cols-2 gap-3">
                         <button
                           type="button"
-                          onClick={() => setShippingMethod("pickup")}
+                          onClick={() => allStandsAllowPickup && setShippingMethod("pickup")}
+                          disabled={!allStandsAllowPickup}
+                          title={allStandsAllowPickup ? undefined : "Local pickup is not offered by one or more stands in your cart."}
                           className={`flex flex-col items-center gap-2 p-3 rounded-xl border-2 text-sm font-medium transition-colors ${
-                            shippingMethod === "pickup"
+                            !allStandsAllowPickup
+                              ? "border-border text-muted-foreground/50 cursor-not-allowed bg-muted/30"
+                              : shippingMethod === "pickup"
                               ? "border-primary bg-primary/5 text-primary"
                               : "border-border text-muted-foreground hover:border-primary/40"
                           }`}
@@ -314,6 +344,50 @@ export default function Cart() {
                         </button>
                       </div>
                     </div>
+
+                    {!allStandsAllowPickup && (
+                      <div className="flex items-start gap-2 text-xs text-muted-foreground bg-muted/40 border border-border rounded-lg p-3">
+                        <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+                        <span>Local pickup isn't available because one or more stands in your cart don't offer it.</span>
+                      </div>
+                    )}
+
+                    {/* Pickup details — only shown when pickup is selected */}
+                    {shippingMethod === "pickup" && allStandsAllowPickup && (
+                      <div className="space-y-3 pt-1">
+                        <p className="font-semibold text-sm text-foreground">Pickup Location{uniqueStands.length > 1 ? "s" : ""}</p>
+                        <div className="space-y-2">
+                          {uniqueStands.map((s) => (
+                            <div key={s.standId} className="rounded-lg border bg-secondary/5 p-3 text-sm">
+                              <div className="flex items-center gap-2 font-medium mb-1">
+                                <MapPin className="h-4 w-4 text-primary" />
+                                {s.standName}
+                              </div>
+                              <div className="text-muted-foreground leading-relaxed pl-6">
+                                {s.pickupStreet && <p>{s.pickupStreet}</p>}
+                                <p>
+                                  {[s.pickupCity, s.pickupRegion, s.pickupPostalCode].filter(Boolean).join(", ")}
+                                </p>
+                                <p>{s.pickupCountry === "US" ? "United States" : s.pickupCountry === "CA" ? "Canada" : ""}</p>
+                                {s.pickupNotes && (
+                                  <p className="mt-2 text-xs italic">{s.pickupNotes}</p>
+                                )}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                        <label className="flex items-start gap-3 rounded-lg border border-primary/30 bg-primary/5 p-3 cursor-pointer">
+                          <Checkbox
+                            checked={pickupConfirmed}
+                            onCheckedChange={(c) => setPickupConfirmed(c === true)}
+                            className="mt-0.5"
+                          />
+                          <span className="text-sm text-foreground">
+                            I confirm I am able to pick up my order from the {uniqueStands.length > 1 ? "address(es)" : "address"} listed above.
+                          </span>
+                        </label>
+                      </div>
+                    )}
 
                     {/* Shipping fields — only shown when shipping is selected */}
                     {shippingMethod === "shipping" && (

@@ -209,16 +209,33 @@ export interface CategoryCount {
   count: number;
 }
 
+export type CartItemPickupCountry =
+  | (typeof CartItemPickupCountry)[keyof typeof CartItemPickupCountry]
+  | null;
+
+export const CartItemPickupCountry = {
+  CA: "CA",
+  US: "US",
+} as const;
+
 export interface CartItem {
   id: number;
   productId: number;
   productName: string;
   productImageUrl?: string | null;
+  standId: number;
   standName: string;
   kidName: string;
   price: number;
   quantity: number;
   personalizationRequest?: string | null;
+  pickupEnabled: boolean;
+  pickupStreet?: string | null;
+  pickupCity?: string | null;
+  pickupRegion?: string | null;
+  pickupCountry?: CartItemPickupCountry;
+  pickupPostalCode?: string | null;
+  pickupNotes?: string | null;
 }
 
 export interface Cart {

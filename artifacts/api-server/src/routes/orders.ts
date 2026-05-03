@@ -84,6 +84,26 @@ router.post("/orders", async (req, res): Promise<void> => {
     return;
   }
 
+  if (parsed.data.shippingMethod === "pickup") {
+    const standIds = new Set<number>();
+    for (const item of cartItems) {
+      const [product] = await db
+        .select()
+        .from(productsTable)
+        .where(eq(productsTable.id, item.productId));
+      if (product) standIds.add(product.standId);
+    }
+    for (const standId of standIds) {
+      const [stand] = await db.select().from(standsTable).where(eq(standsTable.id, standId));
+      if (!stand?.pickupEnabled) {
+        res.status(400).json({
+          error: "Local pickup is not available for one or more stands in your cart.",
+        });
+        return;
+      }
+    }
+  }
+
   let total = 0;
   let charityDonation = 0;
 
