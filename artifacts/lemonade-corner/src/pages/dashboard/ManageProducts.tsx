@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { useListProducts, useListStands, useCreateProduct, useUpdateProduct, useDeleteProduct } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
@@ -8,7 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
-import { Plus, Pencil, Trash2, Loader2, Package, Search } from "lucide-react";
+import { Plus, Pencil, Trash2, Loader2, Package, Search, Upload, X } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -17,6 +17,61 @@ import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useSearch } from "wouter";
 
+function ImagePickerField({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+}) {
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  const handleFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => onChange(reader.result as string);
+    reader.readAsDataURL(file);
+    e.target.value = "";
+  };
+
+  const isDataUrl = value?.startsWith("data:");
+
+  return (
+    <div className="space-y-1.5">
+      {isDataUrl ? (
+        <div className="flex items-center gap-3 p-2 border rounded-md bg-muted/20">
+          <img src={value} alt="preview" className="h-12 w-12 object-cover rounded border shrink-0" />
+          <span className="text-xs text-muted-foreground truncate flex-1">Local image selected</span>
+          <button type="button" onClick={() => onChange("")} className="text-muted-foreground hover:text-destructive shrink-0">
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+      ) : (
+        <Input
+          placeholder="https://..."
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+        />
+      )}
+      <div className="flex items-center gap-2">
+        <div className="flex-1 border-t border-border/40" />
+        <span className="text-[11px] text-muted-foreground">or</span>
+        <div className="flex-1 border-t border-border/40" />
+      </div>
+      <button
+        type="button"
+        onClick={() => fileRef.current?.click()}
+        className="w-full flex items-center justify-center gap-2 text-xs text-muted-foreground border border-dashed rounded-md py-2 hover:bg-muted/30 transition-colors"
+      >
+        <Upload className="h-3.5 w-3.5" />
+        Upload from device
+      </button>
+      <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handleFile} />
+    </div>
+  );
+}
+
 const productSchema = z.object({
   standId: z.coerce.number().min(1, "Please select a stand"),
   name: z.string().min(3, "Product name must be at least 3 characters"),
@@ -24,7 +79,10 @@ const productSchema = z.object({
   price: z.coerce.number().min(0.5, "Price must be at least $0.50").max(25, "Maximum price is $25.00"),
   category: z.string().min(2, "Category is required"),
   stock: z.coerce.number().min(1, "Must have at least 1 in stock"),
-  imageUrl: z.string().url("Must be a valid URL").optional().or(z.literal("")),
+  imageUrl: z.string().optional().refine(
+    (v) => !v || v === "" || v.startsWith("data:") || /^https?:\/\/.+/.test(v),
+    { message: "Must be a valid URL or uploaded image" }
+  ).or(z.literal("")),
 });
 
 const CATEGORIES = [
@@ -257,8 +315,10 @@ export default function ManageProducts() {
 
                 <FormField control={createForm.control} name="imageUrl" render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Product Image URL (Optional)</FormLabel>
-                    <FormControl><Input placeholder="https://..." {...field} /></FormControl>
+                    <FormLabel>Product Image (Optional)</FormLabel>
+                    <FormControl>
+                      <ImagePickerField value={field.value ?? ""} onChange={field.onChange} />
+                    </FormControl>
                     <FormMessage />
                   </FormItem>
                 )} />
@@ -381,8 +441,10 @@ export default function ManageProducts() {
 
               <FormField control={editForm.control} name="imageUrl" render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Product Image URL (Optional)</FormLabel>
-                  <FormControl><Input {...field} /></FormControl>
+                  <FormLabel>Product Image (Optional)</FormLabel>
+                  <FormControl>
+                    <ImagePickerField value={field.value ?? ""} onChange={field.onChange} />
+                  </FormControl>
                   <FormMessage />
                 </FormItem>
               )} />
