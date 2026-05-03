@@ -205,9 +205,18 @@ export interface Order {
   createdAt: string;
 }
 
+export type CreateOrderBodyShippingMethod =
+  (typeof CreateOrderBodyShippingMethod)[keyof typeof CreateOrderBodyShippingMethod];
+
+export const CreateOrderBodyShippingMethod = {
+  pickup: "pickup",
+  shipping: "shipping",
+} as const;
+
 export interface CreateOrderBody {
-  shippingName: string;
-  shippingAddress: string;
+  shippingMethod: CreateOrderBodyShippingMethod;
+  shippingName?: string;
+  shippingAddress?: string;
 }
 
 export type UpdateOrderStatusBodyStatus =

@@ -1026,11 +1026,14 @@ components:
     CreateOrderBody:
       type: object
       properties:
+        shippingMethod:
+          type: string
+          enum: [pickup, shipping]
         shippingName:
           type: string
         shippingAddress:
           type: string
-      required: [shippingName, shippingAddress]
+      required: [shippingMethod]
 
     UpdateOrderStatusBody:
       type: object

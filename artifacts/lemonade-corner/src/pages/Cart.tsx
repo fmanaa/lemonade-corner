@@ -9,7 +9,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { Trash2, HeartHandshake, ArrowRight, Store, ShoppingCart, Loader2 } from "lucide-react";
+import { Trash2, HeartHandshake, ArrowRight, Store, ShoppingCart, Loader2, MapPin, Truck } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -18,7 +18,8 @@ export default function Cart() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { data: user } = useGetMe();
-  
+
+  const [shippingMethod, setShippingMethod] = useState<"pickup" | "shipping">("pickup");
   const [shippingName, setShippingName] = useState(user?.name || "");
   const [shippingAddress, setShippingAddress] = useState("");
 
@@ -48,16 +49,17 @@ export default function Cart() {
       setLocation("/login");
       return;
     }
-    
+
     if (!cart || cart.items.length === 0) return;
 
     createOrderMutation.mutate({
       data: {
-        shippingName,
-        shippingAddress
+        shippingMethod,
+        shippingName: shippingMethod === "shipping" ? shippingName : undefined,
+        shippingAddress: shippingMethod === "shipping" ? shippingAddress : undefined,
       }
     }, {
-      onSuccess: (order) => {
+      onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: getGetCartQueryKey() });
         toast({
           title: "Order placed successfully!",
@@ -98,7 +100,7 @@ export default function Cart() {
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <Navbar />
-      
+
       <main className="flex-1 container max-w-screen-xl mx-auto px-4 py-8 md:py-12 md:px-8">
         <h1 className="text-4xl font-serif font-bold mb-8">Your Cart</h1>
 
@@ -141,9 +143,9 @@ export default function Cart() {
                         </div>
                         <div className="flex sm:flex-col items-center sm:items-end justify-between w-full sm:w-auto gap-4">
                           <span className="font-bold text-lg">${(item.price * item.quantity).toFixed(2)}</span>
-                          <Button 
-                            variant="ghost" 
-                            size="icon" 
+                          <Button
+                            variant="ghost"
+                            size="icon"
                             className="text-muted-foreground hover:text-destructive hover:bg-destructive/10"
                             onClick={() => handleRemove(item.id)}
                             disabled={removeFromCartMutation.isPending}
@@ -163,7 +165,7 @@ export default function Cart() {
               <Card className="sticky top-24 border-primary/20 shadow-md">
                 <CardContent className="p-6">
                   <h3 className="text-xl font-serif font-bold mb-6">Order Summary</h3>
-                  
+
                   <div className="space-y-4 mb-6">
                     <div className="flex justify-between text-muted-foreground">
                       <span>Subtotal ({cart.itemCount} items)</span>
@@ -180,7 +182,7 @@ export default function Cart() {
                     </div>
                   </div>
 
-                  <div className="bg-accent/10 border border-accent/20 rounded-xl p-4 mb-8 flex items-start gap-3">
+                  <div className="bg-accent/10 border border-accent/20 rounded-xl p-4 mb-6 flex items-start gap-3">
                     <HeartHandshake className="h-5 w-5 text-accent-foreground shrink-0 mt-0.5" />
                     <div>
                       <p className="font-medium text-accent-foreground text-sm mb-1">Giving Back</p>
@@ -191,31 +193,67 @@ export default function Cart() {
                   </div>
 
                   <form onSubmit={handleCheckout} className="space-y-4">
+                    {/* Shipping method selector */}
                     <div className="space-y-2">
-                      <Label htmlFor="name">Shipping Name</Label>
-                      <Input 
-                        id="name" 
-                        required 
-                        value={shippingName} 
-                        onChange={(e) => setShippingName(e.target.value)} 
-                        placeholder="Jane Doe"
-                      />
-                    </div>
-                    <div className="space-y-2 mb-6">
-                      <Label htmlFor="address">Shipping Address</Label>
-                      <Input 
-                        id="address" 
-                        required 
-                        value={shippingAddress} 
-                        onChange={(e) => setShippingAddress(e.target.value)} 
-                        placeholder="123 Main St, City, ST 12345"
-                      />
+                      <Label>Delivery Method</Label>
+                      <div className="grid grid-cols-2 gap-3">
+                        <button
+                          type="button"
+                          onClick={() => setShippingMethod("pickup")}
+                          className={`flex flex-col items-center gap-2 p-3 rounded-xl border-2 text-sm font-medium transition-colors ${
+                            shippingMethod === "pickup"
+                              ? "border-primary bg-primary/5 text-primary"
+                              : "border-border text-muted-foreground hover:border-primary/40"
+                          }`}
+                        >
+                          <MapPin className="h-5 w-5" />
+                          Free Local Pickup
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setShippingMethod("shipping")}
+                          className={`flex flex-col items-center gap-2 p-3 rounded-xl border-2 text-sm font-medium transition-colors ${
+                            shippingMethod === "shipping"
+                              ? "border-primary bg-primary/5 text-primary"
+                              : "border-border text-muted-foreground hover:border-primary/40"
+                          }`}
+                        >
+                          <Truck className="h-5 w-5" />
+                          Shipping
+                        </button>
+                      </div>
                     </div>
 
+                    {/* Shipping fields — only shown when shipping is selected */}
+                    {shippingMethod === "shipping" && (
+                      <div className="space-y-3 pt-1">
+                        <div className="space-y-2">
+                          <Label htmlFor="name">Full Name</Label>
+                          <Input
+                            id="name"
+                            required
+                            value={shippingName}
+                            onChange={(e) => setShippingName(e.target.value)}
+                            placeholder="Jane Doe"
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="address">Shipping Address</Label>
+                          <Input
+                            id="address"
+                            required
+                            value={shippingAddress}
+                            onChange={(e) => setShippingAddress(e.target.value)}
+                            placeholder="123 Main St, City, ST 12345"
+                          />
+                        </div>
+                      </div>
+                    )}
+
                     {user ? (
-                      <Button 
-                        type="submit" 
-                        className="w-full h-14 text-lg rounded-full shadow-md hover-elevate"
+                      <Button
+                        type="submit"
+                        className="w-full h-14 text-lg rounded-full shadow-md hover-elevate mt-2"
                         disabled={createOrderMutation.isPending}
                       >
                         {createOrderMutation.isPending ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : null}
@@ -223,8 +261,8 @@ export default function Cart() {
                       </Button>
                     ) : (
                       <div className="space-y-3">
-                        <Button 
-                          type="button" 
+                        <Button
+                          type="button"
                           variant="outline"
                           className="w-full h-12 rounded-full"
                           onClick={() => setLocation("/login")}
@@ -243,7 +281,7 @@ export default function Cart() {
           </div>
         )}
       </main>
-      
+
       <Footer />
     </div>
   );

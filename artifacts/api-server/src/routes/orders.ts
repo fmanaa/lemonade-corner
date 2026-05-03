@@ -127,8 +127,9 @@ router.post("/orders", async (req, res): Promise<void> => {
       status: "pending",
       total: String(total),
       charityDonation: String(charityDonation),
-      shippingName: parsed.data.shippingName,
-      shippingAddress: parsed.data.shippingAddress,
+      shippingMethod: parsed.data.shippingMethod,
+      shippingName: parsed.data.shippingName ?? null,
+      shippingAddress: parsed.data.shippingAddress ?? null,
     })
     .returning();
 

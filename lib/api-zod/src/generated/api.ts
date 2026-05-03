@@ -469,8 +469,9 @@ export const ListOrdersResponse = zod.array(ListOrdersResponseItem);
  * @summary Place an order from cart
  */
 export const CreateOrderBody = zod.object({
-  shippingName: zod.string(),
-  shippingAddress: zod.string(),
+  shippingMethod: zod.enum(["pickup", "shipping"]),
+  shippingName: zod.string().optional(),
+  shippingAddress: zod.string().optional(),
 });
 
 /**

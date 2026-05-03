@@ -9,8 +9,9 @@ export const ordersTable = pgTable("orders", {
   status: text("status").notNull().default("pending"),
   total: numeric("total", { precision: 8, scale: 2 }).notNull(),
   charityDonation: numeric("charity_donation", { precision: 8, scale: 2 }).notNull(),
-  shippingName: text("shipping_name").notNull(),
-  shippingAddress: text("shipping_address").notNull(),
+  shippingMethod: text("shipping_method").notNull().default("shipping"),
+  shippingName: text("shipping_name"),
+  shippingAddress: text("shipping_address"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
