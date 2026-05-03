@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation, useParams } from "wouter";
-import { useGetProduct, useGetStand, useAddToCart, getGetProductQueryKey, getGetStandQueryKey } from "@workspace/api-client-react";
+import { useGetProduct, useGetStand, useAddToCart, useGetMe, getGetProductQueryKey, getGetStandQueryKey, getGetCartQueryKey } from "@workspace/api-client-react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
@@ -35,10 +35,19 @@ export default function ProductDetail() {
     }
   });
 
+  const { data: currentUser } = useGetMe();
   const addToCartMutation = useAddToCart();
 
   const handleAddToCart = () => {
     if (!product) return;
+    if (!currentUser) {
+      toast({
+        title: "Please log in",
+        description: "You need an account to add items to your cart.",
+      });
+      setLocation("/login");
+      return;
+    }
     addToCartMutation.mutate({
       data: {
         productId: product.id,
@@ -53,8 +62,25 @@ export default function ProductDetail() {
           title: "Added to cart!",
           description: `${quantity}x ${product.name} added to your cart.`,
         });
-        queryClient.invalidateQueries({ queryKey: ["/api/cart"] });
-      }
+        queryClient.invalidateQueries({ queryKey: getGetCartQueryKey() });
+      },
+      onError: (err: any) => {
+        const status = err?.response?.status ?? err?.status;
+        if (status === 401) {
+          toast({
+            title: "Please log in",
+            description: "Your session expired. Please sign in again.",
+            variant: "destructive",
+          });
+          setLocation("/login");
+          return;
+        }
+        toast({
+          title: "Couldn't add to cart",
+          description: err?.message || "Please try again.",
+          variant: "destructive",
+        });
+      },
     });
   };
 
