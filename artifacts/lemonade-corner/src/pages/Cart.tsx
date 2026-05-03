@@ -283,6 +283,7 @@ export default function Cart() {
                     {/* Shipping fields — only shown when shipping is selected */}
                     {shippingMethod === "shipping" && (
                       <div className="space-y-3 pt-1">
+                        <p className="font-semibold text-sm text-foreground">Shipping Details</p>
                         <div className="space-y-2">
                           <Label htmlFor="name">Full Name</Label>
                           <Input
@@ -294,7 +295,7 @@ export default function Cart() {
                           />
                         </div>
                         <div className="space-y-2">
-                          <Label htmlFor="country">Country</Label>
+                          <Label htmlFor="country">Shipping Country</Label>
                           <Select
                             value={shippingCountry}
                             onValueChange={(v) => {
@@ -312,7 +313,7 @@ export default function Cart() {
                           </Select>
                         </div>
                         <div className="space-y-2">
-                          <Label htmlFor="region">{regionLabel}</Label>
+                          <Label htmlFor="region">Shipping {regionLabel}</Label>
                           <Select
                             value={shippingProvinceState}
                             onValueChange={setShippingProvinceState}
@@ -329,7 +330,7 @@ export default function Cart() {
                           </Select>
                         </div>
                         <div className="space-y-2">
-                          <Label htmlFor="street">Street Address</Label>
+                          <Label htmlFor="street">Full Shipping Address</Label>
                           <Input
                             id="street"
                             required
