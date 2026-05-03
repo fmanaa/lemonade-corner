@@ -18,7 +18,7 @@ export default function Home() {
       <Navbar />
       
       {/* Hero Section */}
-      <section className="relative overflow-hidden pt-6 pb-8">
+      <section className="relative overflow-hidden pt-6 pb-20">
         <div className="absolute inset-0 z-0 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-primary/20 via-background to-background"></div>
         <div className="container max-w-screen-xl relative z-10 px-4 md:px-8 mx-auto flex flex-col items-center text-center">
           <img src="/logo.png" alt="Lemonade Corner" className="h-56 w-auto mb-6" />
@@ -86,7 +86,7 @@ export default function Home() {
       )}
 
       {/* Main Content */}
-      <main className="flex-1 container max-w-screen-xl mx-auto px-4 pt-8 pb-20 md:px-8 space-y-32">
+      <main className="flex-1 container max-w-screen-xl mx-auto px-4 pt-20 pb-20 md:px-8 space-y-32">
         
         {/* Categories */}
         {categories && categories.length > 0 && (
