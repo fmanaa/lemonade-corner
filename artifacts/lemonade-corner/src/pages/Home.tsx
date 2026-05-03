@@ -15,7 +15,7 @@ export default function Home() {
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
-      <Navbar />
+      <Navbar centerLogo />
       
       {/* Hero Section */}
       <section className="relative overflow-hidden pt-20 pb-32">

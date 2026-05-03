@@ -11,7 +11,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-export function Navbar() {
+export function Navbar({ centerLogo = false }: { centerLogo?: boolean }) {
   const { data: user } = useGetMe();
   const logout = useLogout();
   const [, setLocation] = useLocation();
@@ -27,10 +27,16 @@ export function Navbar() {
 
   return (
     <nav className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="container flex h-24 max-w-screen-2xl items-center px-4 md:px-8">
-        <Link href="/" className="mr-6 flex items-center">
-          <img src="/logo.png" alt="Lemonade Corner" className="h-20 w-auto" />
-        </Link>
+      <div className="container relative flex h-24 max-w-screen-2xl items-center px-4 md:px-8">
+        {centerLogo ? (
+          <Link href="/" className="absolute left-1/2 -translate-x-1/2 flex items-center">
+            <img src="/logo.png" alt="Lemonade Corner" className="h-20 w-auto" />
+          </Link>
+        ) : (
+          <Link href="/" className="mr-6 flex items-center">
+            <img src="/logo.png" alt="Lemonade Corner" className="h-20 w-auto" />
+          </Link>
+        )}
         <div className="flex flex-1 items-center justify-between space-x-2 md:justify-end">
           <div className="w-full flex-1 md:w-auto md:flex-none"></div>
           <nav className="flex items-center space-x-4">
