@@ -49,7 +49,7 @@ export default function Home() {
 
       {/* Stats Section */}
       {stats && (
-        <section className="py-4 bg-primary/5 border-y border-primary/10">
+        <section className="pt-3 pb-4 bg-primary/5 border-y border-primary/10">
           <div className="container max-w-screen-xl mx-auto px-4 md:px-8">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
               <div className="flex flex-col items-center text-center space-y-2">
