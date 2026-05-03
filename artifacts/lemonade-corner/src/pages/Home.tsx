@@ -225,7 +225,7 @@ export default function Home() {
               <div className="inline-flex items-center justify-center h-12 w-12 rounded-full bg-secondary/10 mb-4">
                 <Activity className="h-6 w-6 text-secondary" />
               </div>
-              <h2 className="text-3xl font-serif font-bold mb-2">Live from the Lemonade Stand</h2>
+              <h2 className="text-3xl font-serif font-bold mb-2">Live from Lemonade Corner</h2>
               <p className="text-muted-foreground">See what our young entrepreneurs are up to right now.</p>
             </div>
             
