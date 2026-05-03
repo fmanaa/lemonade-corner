@@ -2,8 +2,25 @@ import express, { type Express } from "express";
 import cors from "cors";
 import pinoHttp from "pino-http";
 import session from "express-session";
+import connectPgSimple from "connect-pg-simple";
+import { pool } from "@workspace/db";
 import router from "./routes";
 import { logger } from "./lib/logger";
+
+const PgSession = connectPgSimple(session);
+
+// Create session table manually (avoids esbuild bundling issue with table.sql)
+pool
+  .query(`
+    CREATE TABLE IF NOT EXISTS "session" (
+      "sid" varchar NOT NULL COLLATE "default",
+      "sess" json NOT NULL,
+      "expire" timestamp(6) NOT NULL,
+      CONSTRAINT "session_pkey" PRIMARY KEY ("sid") NOT DEFERRABLE INITIALLY IMMEDIATE
+    ) WITH (OIDS=FALSE);
+    CREATE INDEX IF NOT EXISTS "IDX_session_expire" ON "session" ("expire");
+  `)
+  .catch(err => logger.error({ err }, "Failed to create session table"));
 
 const app: Express = express();
 
@@ -42,6 +59,9 @@ app.use(express.urlencoded({ extended: true }));
 
 app.use(
   session({
+    store: new PgSession({
+      pool: pool as any,
+    }),
     secret: process.env.SESSION_SECRET ?? "lemonade-corner-dev-secret",
     resave: false,
     saveUninitialized: false,
