@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { AlertCircle } from "lucide-react";
 
 const loginSchema = z.object({
   email: z.string().email("Please enter a valid email address."),
@@ -85,8 +86,12 @@ export default function Login() {
                 />
                 
                 {loginMutation.isError && (
-                  <div className="p-3 rounded-md bg-destructive/10 text-destructive text-sm font-medium">
-                    Invalid email or password. Please try again.
+                  <div className="flex items-start gap-3 p-4 rounded-lg border border-destructive/40 bg-destructive/10 text-destructive">
+                    <AlertCircle className="h-5 w-5 shrink-0 mt-0.5" />
+                    <div>
+                      <p className="font-semibold text-sm">Incorrect email or password</p>
+                      <p className="text-sm mt-0.5 text-destructive/80">Please double-check your details and try again.</p>
+                    </div>
                   </div>
                 )}
                 
