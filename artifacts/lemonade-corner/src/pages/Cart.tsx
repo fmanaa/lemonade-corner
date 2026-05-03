@@ -148,6 +148,18 @@ export default function Cart() {
     }, {
       onSuccess: (resp: any) => {
         if (resp?.checkoutUrl) {
+          // Break out of any parent iframe (e.g. Replit canvas preview) so
+          // Stripe Checkout can load — Stripe refuses to render in iframes.
+          try {
+            if (window.top && window.top !== window.self) {
+              window.top.location.href = resp.checkoutUrl;
+              return;
+            }
+          } catch {
+            // Cross-origin parent — fall through to opening in a new tab.
+            window.open(resp.checkoutUrl, "_blank", "noopener,noreferrer");
+            return;
+          }
           window.location.href = resp.checkoutUrl;
         } else {
           toast({
