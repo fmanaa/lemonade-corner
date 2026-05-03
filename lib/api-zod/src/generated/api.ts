@@ -290,6 +290,8 @@ export const ListProductsResponseItem = zod.object({
   imageUrl: zod.string().nullish(),
   images: zod.array(zod.string()).nullish(),
   stock: zod.number(),
+  personalizationEnabled: zod.boolean(),
+  personalizationOptions: zod.string().nullish(),
   createdAt: zod.coerce.date(),
 });
 export const ListProductsResponse = zod.array(ListProductsResponseItem);
@@ -308,6 +310,8 @@ export const CreateProductBody = zod.object({
   imageUrl: zod.string().nullish(),
   images: zod.array(zod.string()).nullish(),
   stock: zod.number(),
+  personalizationEnabled: zod.boolean().optional(),
+  personalizationOptions: zod.string().nullish(),
 });
 
 /**
@@ -329,6 +333,8 @@ export const GetProductResponse = zod.object({
   imageUrl: zod.string().nullish(),
   images: zod.array(zod.string()).nullish(),
   stock: zod.number(),
+  personalizationEnabled: zod.boolean(),
+  personalizationOptions: zod.string().nullish(),
   createdAt: zod.coerce.date(),
 });
 
@@ -349,6 +355,8 @@ export const UpdateProductBody = zod.object({
   imageUrl: zod.string().nullish(),
   images: zod.array(zod.string()).nullish(),
   stock: zod.number().optional(),
+  personalizationEnabled: zod.boolean().optional(),
+  personalizationOptions: zod.string().nullish(),
 });
 
 export const UpdateProductResponse = zod.object({
@@ -363,6 +371,8 @@ export const UpdateProductResponse = zod.object({
   imageUrl: zod.string().nullish(),
   images: zod.array(zod.string()).nullish(),
   stock: zod.number(),
+  personalizationEnabled: zod.boolean(),
+  personalizationOptions: zod.string().nullish(),
   createdAt: zod.coerce.date(),
 });
 
@@ -400,6 +410,7 @@ export const GetCartResponse = zod.object({
       kidName: zod.string(),
       price: zod.number(),
       quantity: zod.number(),
+      personalizationRequest: zod.string().nullish(),
     }),
   ),
   total: zod.number(),
@@ -413,6 +424,7 @@ export const GetCartResponse = zod.object({
 export const AddToCartBody = zod.object({
   productId: zod.number(),
   quantity: zod.number(),
+  personalizationRequest: zod.string().nullish(),
 });
 
 /**
@@ -433,6 +445,7 @@ export const RemoveFromCartResponse = zod.object({
       kidName: zod.string(),
       price: zod.number(),
       quantity: zod.number(),
+      personalizationRequest: zod.string().nullish(),
     }),
   ),
   total: zod.number(),
@@ -462,6 +475,7 @@ export const ListOrdersResponseItem = zod.object({
       kidName: zod.string(),
       price: zod.number(),
       quantity: zod.number(),
+      personalizationRequest: zod.string().nullish(),
     }),
   ),
   total: zod.number(),
@@ -506,6 +520,7 @@ export const GetOrderResponse = zod.object({
       kidName: zod.string(),
       price: zod.number(),
       quantity: zod.number(),
+      personalizationRequest: zod.string().nullish(),
     }),
   ),
   total: zod.number(),
@@ -549,6 +564,7 @@ export const UpdateOrderStatusResponse = zod.object({
       kidName: zod.string(),
       price: zod.number(),
       quantity: zod.number(),
+      personalizationRequest: zod.string().nullish(),
     }),
   ),
   total: zod.number(),
@@ -590,6 +606,8 @@ export const GetFeaturedResponse = zod.object({
       imageUrl: zod.string().nullish(),
       images: zod.array(zod.string()).nullish(),
       stock: zod.number(),
+      personalizationEnabled: zod.boolean(),
+      personalizationOptions: zod.string().nullish(),
       createdAt: zod.coerce.date(),
     }),
   ),

@@ -40,6 +40,8 @@ async function buildProductResponse(product: typeof productsTable.$inferSelect) 
     imageUrl: images[0] ?? product.imageUrl ?? null,
     images,
     stock: product.stock,
+    personalizationEnabled: product.personalizationEnabled ?? false,
+    personalizationOptions: product.personalizationOptions ?? null,
     createdAt: product.createdAt,
   };
 }
@@ -113,6 +115,8 @@ router.get("/products", async (req, res): Promise<void> => {
       imageUrl: images[0] ?? r.product.imageUrl ?? null,
       images,
       stock: r.product.stock,
+      personalizationEnabled: r.product.personalizationEnabled ?? false,
+      personalizationOptions: r.product.personalizationOptions ?? null,
       createdAt: r.product.createdAt,
     };
   });
@@ -170,6 +174,8 @@ router.post("/products", async (req, res): Promise<void> => {
       imageUrl: images[0] ?? parsed.data.imageUrl ?? null,
       images,
       stock: parsed.data.stock,
+      personalizationEnabled: parsed.data.personalizationEnabled ?? false,
+      personalizationOptions: parsed.data.personalizationOptions ?? null,
     })
     .returning();
 
@@ -262,6 +268,8 @@ router.patch("/products/:productId", async (req, res): Promise<void> => {
     updateData.imageUrl = parsed.data.imageUrl ?? null;
   }
   if (parsed.data.stock !== undefined) updateData.stock = parsed.data.stock;
+  if (parsed.data.personalizationEnabled !== undefined) updateData.personalizationEnabled = parsed.data.personalizationEnabled;
+  if (parsed.data.personalizationOptions !== undefined) updateData.personalizationOptions = parsed.data.personalizationOptions ?? null;
 
   const [updated] = await db
     .update(productsTable)

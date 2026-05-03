@@ -47,6 +47,7 @@ async function buildCart(userId: number) {
         kidName: kid?.name ?? "Unknown Kid",
         price: parseFloat((product?.price as string) ?? "0"),
         quantity: item.quantity,
+        personalizationRequest: item.personalizationRequest ?? null,
       };
     }),
   );
@@ -131,13 +132,17 @@ router.post("/cart/items", async (req, res): Promise<void> => {
   if (existing) {
     await db
       .update(cartItemsTable)
-      .set({ quantity: existing.quantity + parsed.data.quantity })
+      .set({
+        quantity: existing.quantity + parsed.data.quantity,
+        personalizationRequest: parsed.data.personalizationRequest ?? existing.personalizationRequest,
+      })
       .where(eq(cartItemsTable.id, existing.id));
   } else {
     await db.insert(cartItemsTable).values({
       userId,
       productId: parsed.data.productId,
       quantity: parsed.data.quantity,
+      personalizationRequest: parsed.data.personalizationRequest ?? null,
     });
   }
 

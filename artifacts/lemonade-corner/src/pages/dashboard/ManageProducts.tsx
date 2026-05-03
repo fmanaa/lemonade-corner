@@ -8,7 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
-import { Plus, Pencil, Trash2, Loader2, Package, Search, Upload, X, ImagePlus } from "lucide-react";
+import { Plus, Pencil, Trash2, Loader2, Package, Search, Upload, X, ImagePlus, Sparkles } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -134,6 +134,8 @@ const productSchema = z.object({
   category: z.string().min(2, "Category is required"),
   stock: z.coerce.number().min(1, "Must have at least 1 in stock"),
   images: z.array(z.string()).max(5, "Maximum 5 images").default([]),
+  personalizationEnabled: z.boolean().default(false),
+  personalizationOptions: z.string().optional(),
 });
 
 const CATEGORIES = [
@@ -189,12 +191,14 @@ export default function ManageProducts() {
       category: CATEGORIES[0],
       stock: 10,
       images: [],
+      personalizationEnabled: false,
+      personalizationOptions: "",
     }
   });
 
   const editForm = useForm<z.infer<typeof productSchema>>({
     resolver: zodResolver(productSchema),
-    defaultValues: { images: [] }
+    defaultValues: { images: [], personalizationEnabled: false, personalizationOptions: "" }
   });
 
   const onSubmitCreate = (values: z.infer<typeof productSchema>) => {
@@ -208,6 +212,8 @@ export default function ManageProducts() {
         stock: values.stock,
         images: values.images,
         imageUrl: values.images[0] ?? null,
+        personalizationEnabled: values.personalizationEnabled,
+        personalizationOptions: values.personalizationOptions || null,
       }
     }, {
       onSuccess: () => {
@@ -232,6 +238,8 @@ export default function ManageProducts() {
         stock: values.stock,
         images: values.images,
         imageUrl: values.images[0] ?? null,
+        personalizationEnabled: values.personalizationEnabled,
+        personalizationOptions: values.personalizationOptions || null,
       }
     }, {
       onSuccess: () => {
@@ -261,6 +269,8 @@ export default function ManageProducts() {
       category: product.category,
       stock: product.stock,
       images: product.images?.length ? product.images : (product.imageUrl ? [product.imageUrl] : []),
+      personalizationEnabled: product.personalizationEnabled ?? false,
+      personalizationOptions: product.personalizationOptions ?? "",
     });
     setEditingProduct(product.id);
   };
@@ -355,6 +365,44 @@ export default function ManageProducts() {
           <FormMessage />
         </FormItem>
       )} />
+
+      {/* Personalization */}
+      <FormField control={form.control} name="personalizationEnabled" render={({ field }) => (
+        <FormItem>
+          <div
+            className={`flex items-center gap-3 p-4 rounded-lg border cursor-pointer transition-colors ${field.value ? "border-primary bg-primary/5" : "border-border bg-muted/20"}`}
+            onClick={() => field.onChange(!field.value)}
+          >
+            <div className={`w-5 h-5 rounded border-2 flex items-center justify-center transition-colors shrink-0 ${field.value ? "bg-primary border-primary" : "border-muted-foreground"}`}>
+              {field.value && <Sparkles className="h-3 w-3 text-white" />}
+            </div>
+            <div>
+              <p className="font-medium text-sm">Enable Personalization</p>
+              <p className="text-xs text-muted-foreground">Let buyers request custom details for this item</p>
+            </div>
+          </div>
+        </FormItem>
+      )} />
+
+      {form.watch("personalizationEnabled") && (
+        <FormField control={form.control} name="personalizationOptions" render={({ field }) => (
+          <FormItem>
+            <FormLabel className="flex items-center gap-2">
+              <Sparkles className="h-4 w-4 text-primary" />
+              Customization Details
+            </FormLabel>
+            <FormControl>
+              <Textarea
+                placeholder="e.g. We can add your child's name in any color. Please specify name and color when ordering."
+                rows={3}
+                {...field}
+              />
+            </FormControl>
+            <p className="text-xs text-muted-foreground">This message will be shown to buyers as guidance for what to write.</p>
+            <FormMessage />
+          </FormItem>
+        )} />
+      )}
 
       <div className="flex justify-end pt-4">
         <Button type="submit" disabled={isPending}>

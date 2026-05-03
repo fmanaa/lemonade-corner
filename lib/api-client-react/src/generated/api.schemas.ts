@@ -124,6 +124,8 @@ export interface Product {
   imageUrl?: string | null;
   images?: string[] | null;
   stock: number;
+  personalizationEnabled: boolean;
+  personalizationOptions?: string | null;
   createdAt: string;
 }
 
@@ -137,6 +139,8 @@ export interface CreateProductBody {
   imageUrl?: string | null;
   images?: string[] | null;
   stock: number;
+  personalizationEnabled?: boolean;
+  personalizationOptions?: string | null;
 }
 
 export interface UpdateProductBody {
@@ -148,6 +152,8 @@ export interface UpdateProductBody {
   imageUrl?: string | null;
   images?: string[] | null;
   stock?: number;
+  personalizationEnabled?: boolean;
+  personalizationOptions?: string | null;
 }
 
 export interface CategoryCount {
@@ -164,6 +170,7 @@ export interface CartItem {
   kidName: string;
   price: number;
   quantity: number;
+  personalizationRequest?: string | null;
 }
 
 export interface Cart {
@@ -176,6 +183,7 @@ export interface Cart {
 export interface AddToCartBody {
   productId: number;
   quantity: number;
+  personalizationRequest?: string | null;
 }
 
 export interface OrderItem {
@@ -186,6 +194,7 @@ export interface OrderItem {
   kidName: string;
   price: number;
   quantity: number;
+  personalizationRequest?: string | null;
 }
 
 export type OrderStatus = (typeof OrderStatus)[keyof typeof OrderStatus];

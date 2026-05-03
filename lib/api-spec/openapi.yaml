@@ -887,10 +887,15 @@ components:
           nullable: true
         stock:
           type: integer
+        personalizationEnabled:
+          type: boolean
+        personalizationOptions:
+          type: string
+          nullable: true
         createdAt:
           type: string
           format: date-time
-      required: [id, standId, standName, kidName, name, description, price, category, stock, createdAt]
+      required: [id, standId, standName, kidName, name, description, price, category, stock, personalizationEnabled, createdAt]
 
     CreateProductBody:
       type: object
@@ -916,6 +921,11 @@ components:
           nullable: true
         stock:
           type: integer
+        personalizationEnabled:
+          type: boolean
+        personalizationOptions:
+          type: string
+          nullable: true
       required: [standId, name, description, price, category, stock]
 
     UpdateProductBody:
@@ -940,6 +950,11 @@ components:
           nullable: true
         stock:
           type: integer
+        personalizationEnabled:
+          type: boolean
+        personalizationOptions:
+          type: string
+          nullable: true
 
     CategoryCount:
       type: object
@@ -970,6 +985,9 @@ components:
           type: number
         quantity:
           type: integer
+        personalizationRequest:
+          type: string
+          nullable: true
       required: [id, productId, productName, standName, kidName, price, quantity]
 
     Cart:
@@ -994,6 +1012,9 @@ components:
           type: integer
         quantity:
           type: integer
+        personalizationRequest:
+          type: string
+          nullable: true
       required: [productId, quantity]
 
     OrderItem:
@@ -1013,6 +1034,9 @@ components:
           type: number
         quantity:
           type: integer
+        personalizationRequest:
+          type: string
+          nullable: true
       required: [id, productId, productName, standName, kidName, price, quantity]
 
     Order:

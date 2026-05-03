@@ -4,7 +4,8 @@ import { useGetProduct, useGetStand, useAddToCart, getGetProductQueryKey, getGet
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
-import { HeartHandshake, Loader2, ArrowLeft, ShoppingCart, Minus, Plus, Check, ChevronLeft, ChevronRight } from "lucide-react";
+import { HeartHandshake, Loader2, ArrowLeft, ShoppingCart, Minus, Plus, Check, ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
+import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -17,6 +18,7 @@ export default function ProductDetail() {
 
   const [quantity, setQuantity] = useState(1);
   const [activeImg, setActiveImg] = useState(0);
+  const [personalizationRequest, setPersonalizationRequest] = useState("");
 
   const { data: product, isLoading: isLoadingProduct } = useGetProduct(productId, {
     query: {
@@ -38,7 +40,13 @@ export default function ProductDetail() {
   const handleAddToCart = () => {
     if (!product) return;
     addToCartMutation.mutate({
-      data: { productId: product.id, quantity }
+      data: {
+        productId: product.id,
+        quantity,
+        personalizationRequest: product.personalizationEnabled && personalizationRequest.trim()
+          ? personalizationRequest.trim()
+          : undefined,
+      }
     }, {
       onSuccess: () => {
         toast({
@@ -190,6 +198,26 @@ export default function ProductDetail() {
             <div className="prose prose-base text-foreground/80 mb-10 max-w-none">
               <p className="whitespace-pre-line">{product.description}</p>
             </div>
+
+            {/* Personalization box — shown only when seller enables it */}
+            {product.personalizationEnabled && (
+              <div className="mb-6 p-5 rounded-xl border-2 border-primary/30 bg-primary/5 space-y-3">
+                <div className="flex items-center gap-2">
+                  <Sparkles className="h-4 w-4 text-primary shrink-0" />
+                  <span className="font-semibold text-sm">Personalization Available</span>
+                </div>
+                {product.personalizationOptions && (
+                  <p className="text-sm text-foreground/70 leading-relaxed">{product.personalizationOptions}</p>
+                )}
+                <Textarea
+                  placeholder="Enter your personalization request here…"
+                  rows={3}
+                  value={personalizationRequest}
+                  onChange={(e) => setPersonalizationRequest(e.target.value)}
+                  className="bg-white/80 text-sm"
+                />
+              </div>
+            )}
 
             <div className="mt-auto space-y-6 bg-muted/30 p-6 rounded-xl border border-border/50">
               <div className="flex items-center justify-between">

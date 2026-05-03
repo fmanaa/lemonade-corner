@@ -1,4 +1,4 @@
-import { pgTable, text, serial, integer, numeric, timestamp, jsonb } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, numeric, timestamp, jsonb, boolean } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 import { standsTable } from "./stands";
@@ -13,6 +13,8 @@ export const productsTable = pgTable("products", {
   imageUrl: text("image_url"),
   images: jsonb("images").$type<string[]>().default([]),
   stock: integer("stock").notNull().default(1),
+  personalizationEnabled: boolean("personalization_enabled").notNull().default(false),
+  personalizationOptions: text("personalization_options"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

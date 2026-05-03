@@ -114,6 +114,7 @@ router.post("/orders", async (req, res): Promise<void> => {
         kidName: kid?.name ?? "Unknown",
         price: String(price),
         quantity: item.quantity,
+        personalizationRequest: item.personalizationRequest ?? null,
         kidRef: kid,
         standRef: stand,
       };
@@ -144,6 +145,7 @@ router.post("/orders", async (req, res): Promise<void> => {
         kidName: item.kidName,
         price: item.price,
         quantity: item.quantity,
+        personalizationRequest: item.personalizationRequest ?? null,
       }),
     ),
   );

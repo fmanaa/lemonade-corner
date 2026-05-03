@@ -13,6 +13,7 @@ export const orderItemsTable = pgTable("order_items", {
   kidName: text("kid_name").notNull(),
   price: numeric("price", { precision: 6, scale: 2 }).notNull(),
   quantity: integer("quantity").notNull(),
+  personalizationRequest: text("personalization_request"),
 });
 
 export const insertOrderItemSchema = createInsertSchema(orderItemsTable).omit({ id: true });
