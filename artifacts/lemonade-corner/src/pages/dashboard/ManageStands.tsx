@@ -275,7 +275,7 @@ export default function ManageStands() {
           <FormItem className="flex items-start justify-between gap-4">
             <div className="space-y-1">
               <FormLabel className="flex items-center gap-2 text-base">
-                <MapPin className="h-4 w-4 text-secondary-foreground" />
+                <MapPin className="h-4 w-4 text-primary" />
                 Offer Local Pickup
               </FormLabel>
               <FormDescription className="text-xs">
