@@ -220,7 +220,7 @@ export default function Home() {
 
         {/* Recent Activity */}
         {activity && activity.length > 0 && (
-          <section className="max-w-4xl mx-auto">
+          <section className="-mt-12 max-w-4xl mx-auto">
             <div className="text-center mb-10">
               <div className="inline-flex items-center justify-center h-12 w-12 rounded-full bg-secondary/10 mb-4">
                 <Activity className="h-6 w-6 text-secondary" />
