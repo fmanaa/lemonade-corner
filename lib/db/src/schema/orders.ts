@@ -12,6 +12,7 @@ export const ordersTable = pgTable("orders", {
   shippingMethod: text("shipping_method").notNull().default("shipping"),
   shippingName: text("shipping_name"),
   shippingAddress: text("shipping_address"),
+  contactEmail: text("contact_email"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

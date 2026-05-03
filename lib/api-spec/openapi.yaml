@@ -1044,11 +1044,13 @@ components:
         shippingMethod:
           type: string
           enum: [pickup, shipping]
+        contactEmail:
+          type: string
         shippingName:
           type: string
         shippingAddress:
           type: string
-      required: [shippingMethod]
+      required: [shippingMethod, contactEmail]
 
     UpdateOrderStatusBody:
       type: object

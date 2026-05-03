@@ -475,6 +475,7 @@ export const ListOrdersResponse = zod.array(ListOrdersResponseItem);
  */
 export const CreateOrderBody = zod.object({
   shippingMethod: zod.enum(["pickup", "shipping"]),
+  contactEmail: zod.string(),
   shippingName: zod.string().optional(),
   shippingAddress: zod.string().optional(),
 });

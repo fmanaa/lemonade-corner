@@ -65,6 +65,7 @@ export default function Cart() {
   const { data: user } = useGetMe();
 
   const [shippingMethod, setShippingMethod] = useState<"pickup" | "shipping">("pickup");
+  const [contactEmail, setContactEmail] = useState(user?.email || "");
   const [shippingName, setShippingName] = useState(user?.name || "");
   const [shippingCountry, setShippingCountry] = useState<"CA" | "US">("CA");
   const [shippingProvinceState, setShippingProvinceState] = useState("");
@@ -111,6 +112,7 @@ export default function Cart() {
     createOrderMutation.mutate({
       data: {
         shippingMethod,
+        contactEmail,
         shippingName: shippingMethod === "shipping" ? shippingName : undefined,
         shippingAddress: fullAddress,
       }
@@ -249,6 +251,19 @@ export default function Cart() {
                   </div>
 
                   <form onSubmit={handleCheckout} className="space-y-4">
+                    {/* Email — always required */}
+                    <div className="space-y-2">
+                      <Label htmlFor="email">Email Address</Label>
+                      <Input
+                        id="email"
+                        type="email"
+                        required
+                        value={contactEmail}
+                        onChange={(e) => setContactEmail(e.target.value)}
+                        placeholder="you@example.com"
+                      />
+                    </div>
+
                     {/* Shipping method selector */}
                     <div className="space-y-2">
                       <Label>Delivery Method</Label>

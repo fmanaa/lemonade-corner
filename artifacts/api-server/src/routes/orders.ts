@@ -128,6 +128,7 @@ router.post("/orders", async (req, res): Promise<void> => {
       total: String(total),
       charityDonation: String(charityDonation),
       shippingMethod: parsed.data.shippingMethod,
+      contactEmail: parsed.data.contactEmail ?? null,
       shippingName: parsed.data.shippingName ?? null,
       shippingAddress: parsed.data.shippingAddress ?? null,
     })
