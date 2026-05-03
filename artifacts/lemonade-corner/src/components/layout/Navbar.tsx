@@ -34,7 +34,7 @@ export function Navbar({ centerLogo = false }: { centerLogo?: boolean }) {
           </Link>
         ) : (
           <Link href="/" className="mr-6 flex items-center">
-            <img src="/logo.png" alt="Lemonade Corner" className="h-20 w-auto" />
+            <img src="/logo-nav.png" alt="Lemonade Corner" className="h-20 w-auto" />
           </Link>
         )}
         <div className="flex flex-1 items-center justify-between space-x-2 md:justify-end">
