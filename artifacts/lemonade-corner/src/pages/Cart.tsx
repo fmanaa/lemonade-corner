@@ -8,10 +8,55 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { Trash2, HeartHandshake, ArrowRight, Store, ShoppingCart, Loader2, MapPin, Truck } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
+
+const CANADIAN_PROVINCES = [
+  { code: "AB", name: "Alberta" },
+  { code: "BC", name: "British Columbia" },
+  { code: "MB", name: "Manitoba" },
+  { code: "NB", name: "New Brunswick" },
+  { code: "NL", name: "Newfoundland and Labrador" },
+  { code: "NS", name: "Nova Scotia" },
+  { code: "NT", name: "Northwest Territories" },
+  { code: "NU", name: "Nunavut" },
+  { code: "ON", name: "Ontario" },
+  { code: "PE", name: "Prince Edward Island" },
+  { code: "QC", name: "Quebec" },
+  { code: "SK", name: "Saskatchewan" },
+  { code: "YT", name: "Yukon" },
+];
+
+const US_STATES = [
+  { code: "AL", name: "Alabama" }, { code: "AK", name: "Alaska" },
+  { code: "AZ", name: "Arizona" }, { code: "AR", name: "Arkansas" },
+  { code: "CA", name: "California" }, { code: "CO", name: "Colorado" },
+  { code: "CT", name: "Connecticut" }, { code: "DE", name: "Delaware" },
+  { code: "FL", name: "Florida" }, { code: "GA", name: "Georgia" },
+  { code: "HI", name: "Hawaii" }, { code: "ID", name: "Idaho" },
+  { code: "IL", name: "Illinois" }, { code: "IN", name: "Indiana" },
+  { code: "IA", name: "Iowa" }, { code: "KS", name: "Kansas" },
+  { code: "KY", name: "Kentucky" }, { code: "LA", name: "Louisiana" },
+  { code: "ME", name: "Maine" }, { code: "MD", name: "Maryland" },
+  { code: "MA", name: "Massachusetts" }, { code: "MI", name: "Michigan" },
+  { code: "MN", name: "Minnesota" }, { code: "MS", name: "Mississippi" },
+  { code: "MO", name: "Missouri" }, { code: "MT", name: "Montana" },
+  { code: "NE", name: "Nebraska" }, { code: "NV", name: "Nevada" },
+  { code: "NH", name: "New Hampshire" }, { code: "NJ", name: "New Jersey" },
+  { code: "NM", name: "New Mexico" }, { code: "NY", name: "New York" },
+  { code: "NC", name: "North Carolina" }, { code: "ND", name: "North Dakota" },
+  { code: "OH", name: "Ohio" }, { code: "OK", name: "Oklahoma" },
+  { code: "OR", name: "Oregon" }, { code: "PA", name: "Pennsylvania" },
+  { code: "RI", name: "Rhode Island" }, { code: "SC", name: "South Carolina" },
+  { code: "SD", name: "South Dakota" }, { code: "TN", name: "Tennessee" },
+  { code: "TX", name: "Texas" }, { code: "UT", name: "Utah" },
+  { code: "VT", name: "Vermont" }, { code: "VA", name: "Virginia" },
+  { code: "WA", name: "Washington" }, { code: "WV", name: "West Virginia" },
+  { code: "WI", name: "Wisconsin" }, { code: "WY", name: "Wyoming" },
+];
 
 export default function Cart() {
   const [, setLocation] = useLocation();
@@ -21,7 +66,12 @@ export default function Cart() {
 
   const [shippingMethod, setShippingMethod] = useState<"pickup" | "shipping">("pickup");
   const [shippingName, setShippingName] = useState(user?.name || "");
-  const [shippingAddress, setShippingAddress] = useState("");
+  const [shippingCountry, setShippingCountry] = useState<"CA" | "US">("CA");
+  const [shippingProvinceState, setShippingProvinceState] = useState("");
+  const [shippingStreet, setShippingStreet] = useState("");
+
+  const regionOptions = shippingCountry === "CA" ? CANADIAN_PROVINCES : US_STATES;
+  const regionLabel = shippingCountry === "CA" ? "Province" : "State";
 
   const { data: cart, isLoading: isLoadingCart } = useGetCart({
     query: {
@@ -52,11 +102,17 @@ export default function Cart() {
 
     if (!cart || cart.items.length === 0) return;
 
+    const regionName = regionOptions.find(r => r.code === shippingProvinceState)?.name ?? shippingProvinceState;
+    const countryName = shippingCountry === "CA" ? "Canada" : "United States";
+    const fullAddress = shippingMethod === "shipping"
+      ? `${shippingStreet}, ${regionName}, ${countryName}`
+      : undefined;
+
     createOrderMutation.mutate({
       data: {
         shippingMethod,
         shippingName: shippingMethod === "shipping" ? shippingName : undefined,
-        shippingAddress: shippingMethod === "shipping" ? shippingAddress : undefined,
+        shippingAddress: fullAddress,
       }
     }, {
       onSuccess: () => {
@@ -238,13 +294,48 @@ export default function Cart() {
                           />
                         </div>
                         <div className="space-y-2">
-                          <Label htmlFor="address">Shipping Address</Label>
-                          <Input
-                            id="address"
+                          <Label htmlFor="country">Country</Label>
+                          <Select
+                            value={shippingCountry}
+                            onValueChange={(v) => {
+                              setShippingCountry(v as "CA" | "US");
+                              setShippingProvinceState("");
+                            }}
+                          >
+                            <SelectTrigger id="country">
+                              <SelectValue placeholder="Select country" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="CA">Canada</SelectItem>
+                              <SelectItem value="US">United States</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="region">{regionLabel}</Label>
+                          <Select
+                            value={shippingProvinceState}
+                            onValueChange={setShippingProvinceState}
                             required
-                            value={shippingAddress}
-                            onChange={(e) => setShippingAddress(e.target.value)}
-                            placeholder="123 Main St, City, ST 12345"
+                          >
+                            <SelectTrigger id="region">
+                              <SelectValue placeholder={`Select ${regionLabel}`} />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {regionOptions.map(r => (
+                                <SelectItem key={r.code} value={r.code}>{r.name}</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="street">Street Address</Label>
+                          <Input
+                            id="street"
+                            required
+                            value={shippingStreet}
+                            onChange={(e) => setShippingStreet(e.target.value)}
+                            placeholder="123 Main St, City, Postal Code"
                           />
                         </div>
                       </div>
