@@ -30,7 +30,7 @@ export default function Home() {
             A Joyful Marketplace for <span className="text-primary italic">Little Makers</span>
           </h1>
           <p className="text-xl text-muted-foreground mb-10 max-w-2xl">
-            Support kid entrepreneurs selling their handmade crafts, treats, and treasures. Lemonade Corner donates a portion of every sale to a charity chosen by each family.
+            Support kid entrepreneurs selling their handmade crafts, treats, and treasures. Lemonade Corner donates a portion of every sale to a charity chosen by the kids.
           </p>
           <div className="flex flex-col sm:flex-row gap-4">
             <Link href="/browse">
