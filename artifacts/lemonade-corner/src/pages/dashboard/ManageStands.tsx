@@ -8,7 +8,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
-import { Plus, Pencil, Trash2, Loader2, Store, HeartHandshake, Upload, X } from "lucide-react";
+import { Plus, Pencil, Trash2, Loader2, Store, HeartHandshake, Upload, X, MapPin } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -87,6 +88,36 @@ function ImagePickerField({
   );
 }
 
+const CA_PROVINCES = [
+  { code: "AB", name: "Alberta" }, { code: "BC", name: "British Columbia" },
+  { code: "MB", name: "Manitoba" }, { code: "NB", name: "New Brunswick" },
+  { code: "NL", name: "Newfoundland and Labrador" }, { code: "NS", name: "Nova Scotia" },
+  { code: "NT", name: "Northwest Territories" }, { code: "NU", name: "Nunavut" },
+  { code: "ON", name: "Ontario" }, { code: "PE", name: "Prince Edward Island" },
+  { code: "QC", name: "Quebec" }, { code: "SK", name: "Saskatchewan" },
+  { code: "YT", name: "Yukon" },
+];
+
+const US_STATES_LIST = [
+  { code: "AL", name: "Alabama" }, { code: "AK", name: "Alaska" }, { code: "AZ", name: "Arizona" },
+  { code: "AR", name: "Arkansas" }, { code: "CA", name: "California" }, { code: "CO", name: "Colorado" },
+  { code: "CT", name: "Connecticut" }, { code: "DE", name: "Delaware" }, { code: "FL", name: "Florida" },
+  { code: "GA", name: "Georgia" }, { code: "HI", name: "Hawaii" }, { code: "ID", name: "Idaho" },
+  { code: "IL", name: "Illinois" }, { code: "IN", name: "Indiana" }, { code: "IA", name: "Iowa" },
+  { code: "KS", name: "Kansas" }, { code: "KY", name: "Kentucky" }, { code: "LA", name: "Louisiana" },
+  { code: "ME", name: "Maine" }, { code: "MD", name: "Maryland" }, { code: "MA", name: "Massachusetts" },
+  { code: "MI", name: "Michigan" }, { code: "MN", name: "Minnesota" }, { code: "MS", name: "Mississippi" },
+  { code: "MO", name: "Missouri" }, { code: "MT", name: "Montana" }, { code: "NE", name: "Nebraska" },
+  { code: "NV", name: "Nevada" }, { code: "NH", name: "New Hampshire" }, { code: "NJ", name: "New Jersey" },
+  { code: "NM", name: "New Mexico" }, { code: "NY", name: "New York" }, { code: "NC", name: "North Carolina" },
+  { code: "ND", name: "North Dakota" }, { code: "OH", name: "Ohio" }, { code: "OK", name: "Oklahoma" },
+  { code: "OR", name: "Oregon" }, { code: "PA", name: "Pennsylvania" }, { code: "RI", name: "Rhode Island" },
+  { code: "SC", name: "South Carolina" }, { code: "SD", name: "South Dakota" }, { code: "TN", name: "Tennessee" },
+  { code: "TX", name: "Texas" }, { code: "UT", name: "Utah" }, { code: "VT", name: "Vermont" },
+  { code: "VA", name: "Virginia" }, { code: "WA", name: "Washington" }, { code: "WV", name: "West Virginia" },
+  { code: "WI", name: "Wisconsin" }, { code: "WY", name: "Wyoming" },
+];
+
 const standSchema = z.object({
   kidId: z.coerce.number().min(1, "Please select a kid"),
   name: z.string().min(3, "Stand name must be at least 3 characters"),
@@ -95,7 +126,17 @@ const standSchema = z.object({
   charityPercent: z.coerce.number().min(0).max(100),
   bannerUrl: imageFieldSchema,
   logoUrl: imageFieldSchema,
-});
+  pickupEnabled: z.boolean(),
+  pickupStreet: z.string().optional(),
+  pickupCity: z.string().optional(),
+  pickupRegion: z.string().optional(),
+  pickupCountry: z.enum(["CA", "US"]).optional(),
+  pickupPostalCode: z.string().optional(),
+  pickupNotes: z.string().optional(),
+}).refine(
+  (data) => !data.pickupEnabled || (data.pickupStreet?.trim() && data.pickupCity?.trim() && data.pickupRegion?.trim() && data.pickupCountry),
+  { message: "Street, city, state/province, and country are required for local pickup", path: ["pickupStreet"] }
+);
 
 export default function ManageStands() {
   const { data: stands, isLoading: isLoadingStands } = useListStands({ mine: true });
@@ -114,12 +155,32 @@ export default function ManageStands() {
 
   const createForm = useForm<z.infer<typeof standSchema>>({
     resolver: zodResolver(standSchema),
-    defaultValues: { name: "", description: "", charityId: 0, charityPercent: 10, bannerUrl: "", logoUrl: "" }
+    defaultValues: {
+      name: "", description: "", charityId: 0, charityPercent: 10, bannerUrl: "", logoUrl: "",
+      pickupEnabled: false, pickupStreet: "", pickupCity: "", pickupRegion: "",
+      pickupCountry: undefined, pickupPostalCode: "", pickupNotes: "",
+    }
   });
 
   const editForm = useForm<z.infer<typeof standSchema>>({
     resolver: zodResolver(standSchema)
   });
+
+  const buildPickupPayload = (values: z.infer<typeof standSchema>) => values.pickupEnabled
+    ? {
+        pickupEnabled: true,
+        pickupStreet: values.pickupStreet?.trim() || null,
+        pickupCity: values.pickupCity?.trim() || null,
+        pickupRegion: values.pickupRegion?.trim() || null,
+        pickupCountry: values.pickupCountry ?? null,
+        pickupPostalCode: values.pickupPostalCode?.trim() || null,
+        pickupNotes: values.pickupNotes?.trim() || null,
+      }
+    : {
+        pickupEnabled: false,
+        pickupStreet: null, pickupCity: null, pickupRegion: null,
+        pickupCountry: null, pickupPostalCode: null, pickupNotes: null,
+      };
 
   const onSubmitCreate = (values: z.infer<typeof standSchema>) => {
     createStandMutation.mutate({
@@ -130,7 +191,8 @@ export default function ManageStands() {
         charityId: values.charityId,
         charityPercent: values.charityPercent,
         bannerUrl: values.bannerUrl || null,
-        logoUrl: values.logoUrl || null
+        logoUrl: values.logoUrl || null,
+        ...buildPickupPayload(values),
       }
     }, {
       onSuccess: () => {
@@ -138,6 +200,9 @@ export default function ManageStands() {
         setIsCreateOpen(false);
         createForm.reset();
         toast({ title: "Stand created successfully!" });
+      },
+      onError: (err: any) => {
+        toast({ title: "Could not create stand", description: err?.response?.data?.error ?? err?.message ?? "Try again", variant: "destructive" });
       }
     });
   };
@@ -152,13 +217,17 @@ export default function ManageStands() {
         charityId: values.charityId,
         charityPercent: values.charityPercent,
         bannerUrl: values.bannerUrl || null,
-        logoUrl: values.logoUrl || null
+        logoUrl: values.logoUrl || null,
+        ...buildPickupPayload(values),
       }
     }, {
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: ["/api/stands"] });
         setEditingStand(null);
         toast({ title: "Stand updated successfully!" });
+      },
+      onError: (err: any) => {
+        toast({ title: "Could not update stand", description: err?.response?.data?.error ?? err?.message ?? "Try again", variant: "destructive" });
       }
     });
   };
@@ -180,12 +249,161 @@ export default function ManageStands() {
       charityId: stand.charityId,
       charityPercent: stand.charityPercent,
       bannerUrl: stand.bannerUrl || "",
-      logoUrl: stand.logoUrl || ""
+      logoUrl: stand.logoUrl || "",
+      pickupEnabled: !!stand.pickupEnabled,
+      pickupStreet: stand.pickupStreet || "",
+      pickupCity: stand.pickupCity || "",
+      pickupRegion: stand.pickupRegion || "",
+      pickupCountry: (stand.pickupCountry === "CA" || stand.pickupCountry === "US") ? stand.pickupCountry : undefined,
+      pickupPostalCode: stand.pickupPostalCode || "",
+      pickupNotes: stand.pickupNotes || "",
     });
     setEditingStand(stand.id);
   };
 
   const hasKids = kids && kids.length > 0;
+
+  const PickupFields = ({ form }: { form: any }) => {
+    const country = form.watch("pickupCountry");
+    const enabled = form.watch("pickupEnabled");
+    const regionOptions = country === "US" ? US_STATES_LIST : CA_PROVINCES;
+    const regionLabel = country === "US" ? "State" : "Province";
+
+    return (
+      <div className="p-4 bg-secondary/10 rounded-lg border border-secondary/20 space-y-4">
+        <FormField control={form.control} name="pickupEnabled" render={({ field }) => (
+          <FormItem className="flex items-start justify-between gap-4">
+            <div className="space-y-1">
+              <FormLabel className="flex items-center gap-2 text-base">
+                <MapPin className="h-4 w-4 text-secondary-foreground" />
+                Offer Local Pickup
+              </FormLabel>
+              <FormDescription className="text-xs">
+                Buyers can choose to pick up orders in person at your address. (Available in Canada and the United States only.)
+              </FormDescription>
+            </div>
+            <FormControl>
+              <Switch
+                checked={!!field.value}
+                onCheckedChange={(v) => {
+                  field.onChange(v);
+                  if (!v) {
+                    form.setValue("pickupStreet", "");
+                    form.setValue("pickupCity", "");
+                    form.setValue("pickupRegion", "");
+                    form.setValue("pickupCountry", undefined);
+                    form.setValue("pickupPostalCode", "");
+                    form.setValue("pickupNotes", "");
+                  }
+                }}
+              />
+            </FormControl>
+          </FormItem>
+        )} />
+
+        {enabled && (
+          <div className="space-y-3 pt-2 border-t border-secondary/20">
+            <p className="font-semibold text-sm text-foreground">Pickup Address</p>
+
+            <FormField control={form.control} name="pickupStreet" render={({ field }) => (
+              <FormItem>
+                <FormLabel>Street Address</FormLabel>
+                <FormControl><Input placeholder="123 Main St" {...field} value={field.value ?? ""} /></FormControl>
+                <FormMessage />
+              </FormItem>
+            )} />
+
+            <FormField control={form.control} name="pickupCity" render={({ field }) => (
+              <FormItem>
+                <FormLabel>City</FormLabel>
+                <FormControl><Input placeholder="Toronto" {...field} value={field.value ?? ""} /></FormControl>
+                <FormMessage />
+              </FormItem>
+            )} />
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <FormField control={form.control} name="pickupCountry" render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Country</FormLabel>
+                  <Select
+                    value={field.value ?? ""}
+                    onValueChange={(v) => {
+                      field.onChange(v);
+                      form.setValue("pickupRegion", "");
+                    }}
+                  >
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select country" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      <SelectItem value="CA">Canada</SelectItem>
+                      <SelectItem value="US">United States</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )} />
+
+              <FormField control={form.control} name="pickupRegion" render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{regionLabel}</FormLabel>
+                  <Select
+                    value={field.value ?? ""}
+                    onValueChange={field.onChange}
+                    disabled={!country}
+                  >
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder={country ? `Select ${regionLabel.toLowerCase()}` : "Choose country first"} />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent className="max-h-60 overflow-y-auto">
+                      {regionOptions.map(r => (
+                        <SelectItem key={r.code} value={r.code}>{r.name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )} />
+            </div>
+
+            <FormField control={form.control} name="pickupPostalCode" render={({ field }) => (
+              <FormItem>
+                <FormLabel>
+                  {country === "US" ? "ZIP Code" : "Postal Code"}{" "}
+                  <span className="text-muted-foreground font-normal">(Optional)</span>
+                </FormLabel>
+                <FormControl>
+                  <Input placeholder={country === "US" ? "10001" : "M5V 3A8"} {...field} value={field.value ?? ""} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )} />
+
+            <FormField control={form.control} name="pickupNotes" render={({ field }) => (
+              <FormItem>
+                <FormLabel>
+                  Pickup Instructions <span className="text-muted-foreground font-normal">(Optional)</span>
+                </FormLabel>
+                <FormControl>
+                  <Textarea
+                    rows={2}
+                    placeholder="e.g. Ring the doorbell, available weekends 10am–4pm"
+                    {...field}
+                    value={field.value ?? ""}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )} />
+          </div>
+        )}
+      </div>
+    );
+  };
 
   const CharityPickerField = ({ form }: { form: any }) => (
     <div className="p-4 bg-accent/10 rounded-lg border border-accent/20 space-y-4">
@@ -293,6 +511,8 @@ export default function ManageStands() {
 
                 <CharityPickerField form={createForm} />
 
+                <PickupFields form={createForm} />
+
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <FormField control={createForm.control} name="logoUrl" render={({ field }) => (
                     <FormItem>
@@ -370,6 +590,8 @@ export default function ManageStands() {
               )} />
 
               <CharityPickerField form={editForm} />
+
+              <PickupFields form={editForm} />
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <FormField control={editForm.control} name="logoUrl" render={({ field }) => (

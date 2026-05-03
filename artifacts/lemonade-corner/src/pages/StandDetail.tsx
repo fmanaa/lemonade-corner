@@ -120,6 +120,31 @@ export default function StandDetail() {
                   )}
                 </CardContent>
               </Card>
+
+              {stand.pickupEnabled && (
+                <Card className="mt-4 bg-secondary/10 border-secondary/20">
+                  <CardContent className="p-6">
+                    <div className="flex items-center gap-3 mb-3 text-secondary-foreground font-medium">
+                      <MapPin className="h-5 w-5" />
+                      <span>Local Pickup Available</span>
+                    </div>
+                    <div className="text-sm text-foreground/90 leading-relaxed">
+                      {stand.pickupStreet && <p>{stand.pickupStreet}</p>}
+                      <p>
+                        {[stand.pickupCity, stand.pickupRegion, stand.pickupPostalCode].filter(Boolean).join(", ")}
+                      </p>
+                      <p className="text-muted-foreground">
+                        {stand.pickupCountry === "US" ? "United States" : stand.pickupCountry === "CA" ? "Canada" : ""}
+                      </p>
+                    </div>
+                    {stand.pickupNotes && (
+                      <p className="text-xs text-muted-foreground mt-3 pt-3 border-t border-secondary/20">
+                        {stand.pickupNotes}
+                      </p>
+                    )}
+                  </CardContent>
+                </Card>
+              )}
             </div>
           </div>
 

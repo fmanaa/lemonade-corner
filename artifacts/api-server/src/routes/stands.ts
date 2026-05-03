@@ -50,8 +50,24 @@ async function buildStandResponse(stand: typeof standsTable.$inferSelect) {
     charityPercent: parseFloat(stand.charityPercent as string),
     productCount: products.length,
     totalSales,
+    pickupEnabled: stand.pickupEnabled,
+    pickupStreet: stand.pickupStreet ?? null,
+    pickupCity: stand.pickupCity ?? null,
+    pickupRegion: stand.pickupRegion ?? null,
+    pickupCountry: stand.pickupCountry ?? null,
+    pickupPostalCode: stand.pickupPostalCode ?? null,
+    pickupNotes: stand.pickupNotes ?? null,
     createdAt: stand.createdAt,
   };
+}
+
+function validatePickupFields(body: { pickupEnabled?: boolean; pickupStreet?: string | null; pickupCity?: string | null; pickupRegion?: string | null; pickupCountry?: string | null }): string | null {
+  if (!body.pickupEnabled) return null;
+  if (!body.pickupStreet?.trim()) return "Pickup street address is required when local pickup is enabled";
+  if (!body.pickupCity?.trim()) return "Pickup city is required when local pickup is enabled";
+  if (!body.pickupRegion?.trim()) return "Pickup state/province is required when local pickup is enabled";
+  if (body.pickupCountry !== "CA" && body.pickupCountry !== "US") return "Pickup country must be Canada or United States";
+  return null;
 }
 
 router.get("/stands", async (req, res): Promise<void> => {
@@ -136,6 +152,13 @@ router.get("/stands", async (req, res): Promise<void> => {
     charityPercent: parseFloat(r.stand.charityPercent as string),
     productCount: productCountMap.get(r.stand.id) ?? 0,
     totalSales: salesMap.get(r.stand.id) ?? 0,
+    pickupEnabled: r.stand.pickupEnabled,
+    pickupStreet: r.stand.pickupStreet ?? null,
+    pickupCity: r.stand.pickupCity ?? null,
+    pickupRegion: r.stand.pickupRegion ?? null,
+    pickupCountry: r.stand.pickupCountry ?? null,
+    pickupPostalCode: r.stand.pickupPostalCode ?? null,
+    pickupNotes: r.stand.pickupNotes ?? null,
     createdAt: r.stand.createdAt,
   }));
 
@@ -175,6 +198,12 @@ router.post("/stands", async (req, res): Promise<void> => {
     return;
   }
 
+  const pickupErr = validatePickupFields(parsed.data);
+  if (pickupErr) {
+    res.status(400).json({ error: pickupErr });
+    return;
+  }
+
   const [stand] = await db
     .insert(standsTable)
     .values({
@@ -185,6 +214,13 @@ router.post("/stands", async (req, res): Promise<void> => {
       bannerUrl: parsed.data.bannerUrl ?? null,
       logoUrl: parsed.data.logoUrl ?? null,
       charityPercent: String(parsed.data.charityPercent),
+      pickupEnabled: parsed.data.pickupEnabled,
+      pickupStreet: parsed.data.pickupEnabled ? parsed.data.pickupStreet ?? null : null,
+      pickupCity: parsed.data.pickupEnabled ? parsed.data.pickupCity ?? null : null,
+      pickupRegion: parsed.data.pickupEnabled ? parsed.data.pickupRegion ?? null : null,
+      pickupCountry: parsed.data.pickupEnabled ? parsed.data.pickupCountry ?? null : null,
+      pickupPostalCode: parsed.data.pickupEnabled ? parsed.data.pickupPostalCode ?? null : null,
+      pickupNotes: parsed.data.pickupEnabled ? parsed.data.pickupNotes ?? null : null,
     })
     .returning();
 
@@ -268,6 +304,22 @@ router.patch("/stands/:standId", async (req, res): Promise<void> => {
     }
   }
 
+  // For pickup validation, merge incoming fields with existing stand data
+  if (parsed.data.pickupEnabled !== undefined) {
+    const merged = {
+      pickupEnabled: parsed.data.pickupEnabled,
+      pickupStreet: parsed.data.pickupStreet !== undefined ? parsed.data.pickupStreet : stand.pickupStreet,
+      pickupCity: parsed.data.pickupCity !== undefined ? parsed.data.pickupCity : stand.pickupCity,
+      pickupRegion: parsed.data.pickupRegion !== undefined ? parsed.data.pickupRegion : stand.pickupRegion,
+      pickupCountry: parsed.data.pickupCountry !== undefined ? parsed.data.pickupCountry : stand.pickupCountry,
+    };
+    const pickupErr = validatePickupFields(merged);
+    if (pickupErr) {
+      res.status(400).json({ error: pickupErr });
+      return;
+    }
+  }
+
   const updateData: Partial<typeof standsTable.$inferInsert> = {};
   if (parsed.data.name) updateData.name = parsed.data.name;
   if (parsed.data.description) updateData.description = parsed.data.description;
@@ -275,6 +327,26 @@ router.patch("/stands/:standId", async (req, res): Promise<void> => {
   if (parsed.data.logoUrl !== undefined) updateData.logoUrl = parsed.data.logoUrl ?? null;
   if (parsed.data.charityId !== undefined) updateData.charityId = parsed.data.charityId;
   if (parsed.data.charityPercent !== undefined) updateData.charityPercent = String(parsed.data.charityPercent);
+  if (parsed.data.pickupEnabled !== undefined) {
+    updateData.pickupEnabled = parsed.data.pickupEnabled;
+    if (!parsed.data.pickupEnabled) {
+      // Clear pickup details when pickup is disabled
+      updateData.pickupStreet = null;
+      updateData.pickupCity = null;
+      updateData.pickupRegion = null;
+      updateData.pickupCountry = null;
+      updateData.pickupPostalCode = null;
+      updateData.pickupNotes = null;
+    }
+  }
+  if (parsed.data.pickupEnabled !== false) {
+    if (parsed.data.pickupStreet !== undefined) updateData.pickupStreet = parsed.data.pickupStreet ?? null;
+    if (parsed.data.pickupCity !== undefined) updateData.pickupCity = parsed.data.pickupCity ?? null;
+    if (parsed.data.pickupRegion !== undefined) updateData.pickupRegion = parsed.data.pickupRegion ?? null;
+    if (parsed.data.pickupCountry !== undefined) updateData.pickupCountry = parsed.data.pickupCountry ?? null;
+    if (parsed.data.pickupPostalCode !== undefined) updateData.pickupPostalCode = parsed.data.pickupPostalCode ?? null;
+    if (parsed.data.pickupNotes !== undefined) updateData.pickupNotes = parsed.data.pickupNotes ?? null;
+  }
 
   const [updated] = await db
     .update(standsTable)

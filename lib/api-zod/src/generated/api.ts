@@ -165,6 +165,15 @@ export const ListStandsResponseItem = zod.object({
   charityPercent: zod.number(),
   productCount: zod.number(),
   totalSales: zod.number(),
+  pickupEnabled: zod.boolean(),
+  pickupStreet: zod.string().nullish(),
+  pickupCity: zod.string().nullish(),
+  pickupRegion: zod.string().nullish(),
+  pickupCountry: zod
+    .union([zod.literal("CA"), zod.literal("US"), zod.literal(null)])
+    .nullish(),
+  pickupPostalCode: zod.string().nullish(),
+  pickupNotes: zod.string().nullish(),
   createdAt: zod.coerce.date(),
 });
 export const ListStandsResponse = zod.array(ListStandsResponseItem);
@@ -180,6 +189,15 @@ export const CreateStandBody = zod.object({
   logoUrl: zod.string().nullish(),
   charityId: zod.number(),
   charityPercent: zod.number(),
+  pickupEnabled: zod.boolean(),
+  pickupStreet: zod.string().nullish(),
+  pickupCity: zod.string().nullish(),
+  pickupRegion: zod.string().nullish(),
+  pickupCountry: zod
+    .union([zod.literal("CA"), zod.literal("US"), zod.literal(null)])
+    .nullish(),
+  pickupPostalCode: zod.string().nullish(),
+  pickupNotes: zod.string().nullish(),
 });
 
 /**
@@ -202,6 +220,15 @@ export const GetStandResponse = zod.object({
   charityPercent: zod.number(),
   productCount: zod.number(),
   totalSales: zod.number(),
+  pickupEnabled: zod.boolean(),
+  pickupStreet: zod.string().nullish(),
+  pickupCity: zod.string().nullish(),
+  pickupRegion: zod.string().nullish(),
+  pickupCountry: zod
+    .union([zod.literal("CA"), zod.literal("US"), zod.literal(null)])
+    .nullish(),
+  pickupPostalCode: zod.string().nullish(),
+  pickupNotes: zod.string().nullish(),
   createdAt: zod.coerce.date(),
 });
 
@@ -219,6 +246,15 @@ export const UpdateStandBody = zod.object({
   logoUrl: zod.string().nullish(),
   charityId: zod.number().optional(),
   charityPercent: zod.number().optional(),
+  pickupEnabled: zod.boolean().optional(),
+  pickupStreet: zod.string().nullish(),
+  pickupCity: zod.string().nullish(),
+  pickupRegion: zod.string().nullish(),
+  pickupCountry: zod
+    .union([zod.literal("CA"), zod.literal("US"), zod.literal(null)])
+    .nullish(),
+  pickupPostalCode: zod.string().nullish(),
+  pickupNotes: zod.string().nullish(),
 });
 
 export const UpdateStandResponse = zod.object({
@@ -234,6 +270,15 @@ export const UpdateStandResponse = zod.object({
   charityPercent: zod.number(),
   productCount: zod.number(),
   totalSales: zod.number(),
+  pickupEnabled: zod.boolean(),
+  pickupStreet: zod.string().nullish(),
+  pickupCity: zod.string().nullish(),
+  pickupRegion: zod.string().nullish(),
+  pickupCountry: zod
+    .union([zod.literal("CA"), zod.literal("US"), zod.literal(null)])
+    .nullish(),
+  pickupPostalCode: zod.string().nullish(),
+  pickupNotes: zod.string().nullish(),
   createdAt: zod.coerce.date(),
 });
 
@@ -590,6 +635,15 @@ export const GetFeaturedResponse = zod.object({
       charityPercent: zod.number(),
       productCount: zod.number(),
       totalSales: zod.number(),
+      pickupEnabled: zod.boolean(),
+      pickupStreet: zod.string().nullish(),
+      pickupCity: zod.string().nullish(),
+      pickupRegion: zod.string().nullish(),
+      pickupCountry: zod
+        .union([zod.literal("CA"), zod.literal("US"), zod.literal(null)])
+        .nullish(),
+      pickupPostalCode: zod.string().nullish(),
+      pickupNotes: zod.string().nullish(),
       createdAt: zod.coerce.date(),
     }),
   ),

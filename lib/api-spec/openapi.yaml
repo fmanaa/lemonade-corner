@@ -796,10 +796,31 @@ components:
           type: integer
         totalSales:
           type: number
+        pickupEnabled:
+          type: boolean
+        pickupStreet:
+          type: string
+          nullable: true
+        pickupCity:
+          type: string
+          nullable: true
+        pickupRegion:
+          type: string
+          nullable: true
+        pickupCountry:
+          type: string
+          nullable: true
+          enum: [CA, US, null]
+        pickupPostalCode:
+          type: string
+          nullable: true
+        pickupNotes:
+          type: string
+          nullable: true
         createdAt:
           type: string
           format: date-time
-      required: [id, kidId, kidName, charityId, charityName, name, description, charityPercent, productCount, totalSales, createdAt]
+      required: [id, kidId, kidName, charityId, charityName, name, description, charityPercent, productCount, totalSales, pickupEnabled, createdAt]
 
     CreateStandBody:
       type: object
@@ -820,7 +841,28 @@ components:
           type: integer
         charityPercent:
           type: number
-      required: [kidId, name, description, charityId, charityPercent]
+        pickupEnabled:
+          type: boolean
+        pickupStreet:
+          type: string
+          nullable: true
+        pickupCity:
+          type: string
+          nullable: true
+        pickupRegion:
+          type: string
+          nullable: true
+        pickupCountry:
+          type: string
+          nullable: true
+          enum: [CA, US, null]
+        pickupPostalCode:
+          type: string
+          nullable: true
+        pickupNotes:
+          type: string
+          nullable: true
+      required: [kidId, name, description, charityId, charityPercent, pickupEnabled]
 
     UpdateStandBody:
       type: object
@@ -839,6 +881,27 @@ components:
           type: integer
         charityPercent:
           type: number
+        pickupEnabled:
+          type: boolean
+        pickupStreet:
+          type: string
+          nullable: true
+        pickupCity:
+          type: string
+          nullable: true
+        pickupRegion:
+          type: string
+          nullable: true
+        pickupCountry:
+          type: string
+          nullable: true
+          enum: [CA, US, null]
+        pickupPostalCode:
+          type: string
+          nullable: true
+        pickupNotes:
+          type: string
+          nullable: true
 
     StandStats:
       type: object

@@ -1,4 +1,4 @@
-import { pgTable, text, serial, integer, numeric, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, numeric, timestamp, boolean } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 import { kidsTable } from "./kids";
@@ -13,6 +13,13 @@ export const standsTable = pgTable("stands", {
   bannerUrl: text("banner_url"),
   logoUrl: text("logo_url"),
   charityPercent: numeric("charity_percent", { precision: 5, scale: 2 }).notNull(),
+  pickupEnabled: boolean("pickup_enabled").notNull().default(false),
+  pickupStreet: text("pickup_street"),
+  pickupCity: text("pickup_city"),
+  pickupRegion: text("pickup_region"),
+  pickupCountry: text("pickup_country"),
+  pickupPostalCode: text("pickup_postal_code"),
+  pickupNotes: text("pickup_notes"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

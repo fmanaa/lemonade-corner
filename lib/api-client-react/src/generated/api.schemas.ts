@@ -68,6 +68,15 @@ export interface Charity {
   website?: string | null;
 }
 
+export type StandPickupCountry =
+  | (typeof StandPickupCountry)[keyof typeof StandPickupCountry]
+  | null;
+
+export const StandPickupCountry = {
+  CA: "CA",
+  US: "US",
+} as const;
+
 export interface Stand {
   id: number;
   kidId: number;
@@ -81,8 +90,24 @@ export interface Stand {
   charityPercent: number;
   productCount: number;
   totalSales: number;
+  pickupEnabled: boolean;
+  pickupStreet?: string | null;
+  pickupCity?: string | null;
+  pickupRegion?: string | null;
+  pickupCountry?: StandPickupCountry;
+  pickupPostalCode?: string | null;
+  pickupNotes?: string | null;
   createdAt: string;
 }
+
+export type CreateStandBodyPickupCountry =
+  | (typeof CreateStandBodyPickupCountry)[keyof typeof CreateStandBodyPickupCountry]
+  | null;
+
+export const CreateStandBodyPickupCountry = {
+  CA: "CA",
+  US: "US",
+} as const;
 
 export interface CreateStandBody {
   kidId: number;
@@ -92,7 +117,23 @@ export interface CreateStandBody {
   logoUrl?: string | null;
   charityId: number;
   charityPercent: number;
+  pickupEnabled: boolean;
+  pickupStreet?: string | null;
+  pickupCity?: string | null;
+  pickupRegion?: string | null;
+  pickupCountry?: CreateStandBodyPickupCountry;
+  pickupPostalCode?: string | null;
+  pickupNotes?: string | null;
 }
+
+export type UpdateStandBodyPickupCountry =
+  | (typeof UpdateStandBodyPickupCountry)[keyof typeof UpdateStandBodyPickupCountry]
+  | null;
+
+export const UpdateStandBodyPickupCountry = {
+  CA: "CA",
+  US: "US",
+} as const;
 
 export interface UpdateStandBody {
   name?: string;
@@ -101,6 +142,13 @@ export interface UpdateStandBody {
   logoUrl?: string | null;
   charityId?: number;
   charityPercent?: number;
+  pickupEnabled?: boolean;
+  pickupStreet?: string | null;
+  pickupCity?: string | null;
+  pickupRegion?: string | null;
+  pickupCountry?: UpdateStandBodyPickupCountry;
+  pickupPostalCode?: string | null;
+  pickupNotes?: string | null;
 }
 
 export interface StandStats {
