@@ -322,7 +322,7 @@ export default function Cart() {
                             <SelectTrigger id="region">
                               <SelectValue placeholder={`Select ${regionLabel}`} />
                             </SelectTrigger>
-                            <SelectContent>
+                            <SelectContent className="max-h-60 overflow-y-auto">
                               {regionOptions.map(r => (
                                 <SelectItem key={r.code} value={r.code}>{r.name}</SelectItem>
                               ))}
