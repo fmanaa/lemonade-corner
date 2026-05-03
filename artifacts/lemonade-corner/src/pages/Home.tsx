@@ -86,7 +86,7 @@ export default function Home() {
       )}
 
       {/* Main Content */}
-      <main className="flex-1 container max-w-screen-xl mx-auto px-4 py-20 md:px-8 space-y-32">
+      <main className="flex-1 container max-w-screen-xl mx-auto px-4 pt-8 pb-20 md:px-8 space-y-32">
         
         {/* Categories */}
         {categories && categories.length > 0 && (
