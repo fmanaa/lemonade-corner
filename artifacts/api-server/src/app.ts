@@ -6,6 +6,7 @@ import connectPgSimple from "connect-pg-simple";
 import { pool } from "@workspace/db";
 import router from "./routes";
 import { logger } from "./lib/logger";
+import { seedDefaultImages } from "./lib/seedImages";
 import { WebhookHandlers } from "./webhookHandlers";
 
 const PgSession = connectPgSimple(session);
@@ -22,6 +23,8 @@ pool
     CREATE INDEX IF NOT EXISTS "IDX_session_expire" ON "session" ("expire");
   `)
   .catch(err => logger.error({ err }, "Failed to create session table"));
+
+void seedDefaultImages();
 
 const app: Express = express();
 
