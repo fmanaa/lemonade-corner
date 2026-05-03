@@ -65,8 +65,8 @@ export default function Cart() {
   const { data: user } = useGetMe();
 
   const [shippingMethod, setShippingMethod] = useState<"pickup" | "shipping">("pickup");
-  const [contactEmail, setContactEmail] = useState(user?.email || "");
-  const [shippingName, setShippingName] = useState(user?.name || "");
+  const [contactEmail, setContactEmail] = useState("");
+  const [shippingName, setShippingName] = useState("");
   const [shippingCountry, setShippingCountry] = useState<"CA" | "US">("CA");
   const [shippingProvinceState, setShippingProvinceState] = useState("");
   const [shippingStreet, setShippingStreet] = useState("");
