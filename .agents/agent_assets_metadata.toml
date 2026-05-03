@@ -1,0 +1,146 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "KrgHlBxVS89_H8A-XnGkl"
+uri = "file://artifacts/lemonade-corner/public/seed/p1.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "AXE6LkuRylDQnKRGrXzsK"
+uri = "file://artifacts/lemonade-corner/public/seed/p2.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "87mnH22Rn6tAv2RInJ7k2"
+uri = "file://artifacts/lemonade-corner/public/seed/p3.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "4J3gu5qVzJwsX8mKxWXUT"
+uri = "file://artifacts/lemonade-corner/public/seed/p4.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "sPdsUgWb9QRmnpPR5ekYm"
+uri = "file://artifacts/lemonade-corner/public/seed/p5.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "sa96efGY3GjiZQktJTpYZ"
+uri = "file://artifacts/lemonade-corner/public/seed/p6.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "2My-p1o9N8E3o7TjDkdW5"
+uri = "file://artifacts/lemonade-corner/public/seed/p7.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "Wemlem3zv98p5K7AsJAVY"
+uri = "file://artifacts/lemonade-corner/public/seed/p8.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "bJu3c94ehe41U_2QTMZ5V"
+uri = "file://artifacts/lemonade-corner/public/seed/p9.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "1-Hnuttjsbr-R_KEajGhB"
+uri = "file://artifacts/lemonade-corner/public/seed/p10.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "RsVIh1sVUTfIjdkWEQh4G"
+uri = "file://artifacts/lemonade-corner/public/seed/p11.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "OzXjecTqqSA-HK_j1qExi"
+uri = "file://artifacts/lemonade-corner/public/seed/p12.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "BajdiHFU-n3vH0tmL_O1i"
+uri = "file://artifacts/lemonade-corner/public/seed/p13.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "ao2JJAy-GvyM8JAiyV4ba"
+uri = "file://artifacts/lemonade-corner/public/seed/p14.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "T0K-0gMaMjVakCA7Mni5B"
+uri = "file://artifacts/lemonade-corner/public/seed/stand1-banner.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "8RQrl74auuF4Fqk_GNKm1"
+uri = "file://artifacts/lemonade-corner/public/seed/stand1-logo.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "wthSIYFO88Rz4DCsmjbRJ"
+uri = "file://artifacts/lemonade-corner/public/seed/stand2-banner.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "yz_jIsmIyhoTTFyJDgYwr"
+uri = "file://artifacts/lemonade-corner/public/seed/stand2-logo.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "nmCO80MkPdOn_lZ-fQDih"
+uri = "file://artifacts/lemonade-corner/public/seed/stand3-banner.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "flQpVRF9XOLOToMD9pYM2"
+uri = "file://artifacts/lemonade-corner/public/seed/stand3-logo.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "hZIHbnwCjiraBXOOkx5NI"
+uri = "file://artifacts/lemonade-corner/public/seed/stand4-banner.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "ilLcsJ8Ix6helT0YU5rWn"
+uri = "file://artifacts/lemonade-corner/public/seed/stand4-logo.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "hesEyvcsbgK3TS0spbvOc"
+uri = "file://artifacts/lemonade-corner/public/seed/stand5-banner.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "XTlTO-ENq-Fgv8DbLzhUS"
+uri = "file://artifacts/lemonade-corner/public/seed/stand5-logo.png"
+type = "image"
+title = "generated_image"
