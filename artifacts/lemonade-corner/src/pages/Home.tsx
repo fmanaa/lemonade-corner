@@ -164,7 +164,7 @@ export default function Home() {
 
         {/* Featured Products */}
         {featured?.featuredProducts && featured.featuredProducts.length > 0 && (
-          <section>
+          <section className="-mt-12">
             <div className="flex justify-between items-end mb-10">
               <div className="flex items-center gap-2">
                 <ShoppingBag className="h-8 w-8 text-primary" />
